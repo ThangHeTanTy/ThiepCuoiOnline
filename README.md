@@ -50,10 +50,11 @@ Nếu không muốn dùng `npx serve`: chạy `node scripts/build.mjs` rồi m�
 
 | Tab | Điền gì |
 | --- | --- |
-| **CaiDat** | Tên cô dâu chú rể, ngày cưới, ngày âm lịch, hạn xác nhận, ngân hàng, số tài khoản và chủ tài khoản hai bên, người và số điện thoại hỗ trợ, link livestream, `dia_chi_trang` (điền ở bước 5). Chỉ sửa cột `gia_tri`. |
+| **CaiDat** | Tên cô dâu chú rể, thứ bậc trong nhà (`vai_chu_re`, `vai_co_dau`, ví dụ Trưởng nam, Thứ nữ), chữ lồng trên bìa (`chu_long`, để trống thì tự lấy chữ cái đầu tên gọi), ngày cưới, ngày âm lịch (để trống thì thiệp tự tính), hạn xác nhận, ngân hàng, số tài khoản và chủ tài khoản hai bên, người và số điện thoại hỗ trợ, link livestream, `dia_chi_trang` (điền ở bước 5). Chỉ sửa cột `gia_tri`. |
 | **NghiLe** | Mỗi lễ một dòng: mã ngắn (`vq`, `th`, `tiec`…), tên lễ, nơi tổ chức, ngày (để trống thì lấy ngày cưới), giờ, địa chỉ, link Google Maps. |
 | **LoTrinh** | Mỗi bước một dòng. Cùng một `ma_noi` (ví dụ `hanoi`) là cùng một nhóm. Để trống `ma_noi` cho nhóm khách ở gần. |
-| **Khach** | Mỗi khách một dòng: `ten_hien_thi`, `cach_goi` (dùng trong lời mời, ví dụ "Bác và gia đình"), `ben` (trai/gai), `so_ghe`, `nghi_le` (các mã cách nhau dấu phẩy), `den_tu` (mã nơi trong LoTrinh). Cột `ma` để trống, hệ thống tự tạo. Các cột từ `luot_xem` trở đi do hệ thống ghi, đừng sửa tay. |
+| **ChuyenTinh** | Các mốc chuyện tình, mỗi mốc một dòng: `nam`, `tieu_de`, `mo_ta`, `anh` (link ảnh Google Drive, hoặc tên file trong thư mục ảnh, ví dụ `anh-cuoi/05.jpg`). Để trống cả tab thì thiệp ẩn phần này. |
+| **Khach** | Mỗi khách một dòng: `ten_hien_thi`, `cach_goi` (dùng trong lời mời, ví dụ "Bác và gia đình"), `ben` (trai/gai), `so_ghe`, `nghi_le` (các mã cách nhau dấu phẩy), `den_tu` (mã nơi trong LoTrinh), `ban_so` (số bàn tiệc, hiện trên vé mời; để trống thì ẩn). Cột `ma` để trống, hệ thống tự tạo. Các cột từ `luot_xem` trở đi do hệ thống ghi, đừng sửa tay. |
 | **Admin** | Gmail của người được ủy quyền và vai trò: Quản trị toàn bộ, Quản lý nhà gái, Quản lý nhà trai, Chỉ xem. Gmail chủ thiệp **không** ghi ở đây mà khai ở bước 4. |
 
 Mẹo:
@@ -155,8 +156,22 @@ Chỉ cần **xuất bản lại** khi thêm khách mới hoặc đổi tên cô
   2. Dán link ảnh vào ô `anh_cuoi` trong tab `CaiDat`, mỗi dòng một link (Alt + Enter để xuống dòng). Với Google Drive: bấm **Chia sẻ**, chọn **Bất kỳ ai có đường liên kết**, rồi sao chép link. Cách này không cần xuất bản lại; ảnh nằm trong Drive của bạn.
 - **Nhạc nền**: phát từ lúc khách chạm con dấu. Nút nốt nhạc ở góc phải bên dưới cho khách bật hoặc tắt bất cứ lúc nào, kể cả trước khi mở thiệp; lựa chọn được nhớ cho lần sau. Mặc định là *Canon in D* (Pachelbel) do ban nhạc dây Strolling Strings, Không quân Hoa Kỳ, biểu diễn; bản thu thuộc phạm vi công cộng (nguồn: Wikimedia Commons). Đổi bài: dán link file `.mp3` vào ô `nhac_nen` trong tab `CaiDat`, hoặc thay file `site/assets/nhac-nen.mp3` (giữ nguyên tên). Chỉ dùng bài bạn có quyền sử dụng. Không dùng nhạc: ghi `tắt` vào ô `nhac_nen`.
   - Sheet tạo trước bản này chưa có hai dòng `nhac_nen` và `anh_cuoi`. Thêm hai dòng đó vào cột `khoa` của tab `CaiDat` nếu muốn dùng; không thêm thì thiệp dùng nhạc mặc định và ảnh trong thư mục.
-- **Phong bì**: khách mở link chỉ thấy phong bì; chạm con dấu (hoặc bất kỳ đâu trên phong bì) mới mở ruột thiệp. Trong cùng một phiên trình duyệt, tải lại trang sẽ vào thẳng ruột thiệp. Giao diện tự căn theo màn hình: điện thoại một cột, tablet cột rộng hơn, laptop và PC chia hai cột (trái là hình và tên cô dâu chú rể, phải là thông tin).
-- **Hình rồng phượng**: phong bì dùng `site/assets/long-phung-vong.svg` (con dấu mở thiệp nằm ở viên ngọc giữa), phía dưới dùng `site/assets/long-vu-phuong-tuong.svg`, khung mã QR dùng `site/assets/khung-qr.svg`. Muốn thay hình, giữ nguyên tên file. Vùng có màu trong SVG được tô vàng ánh kim bằng CSS (lớp `.art` trong `style.css`). Ẩn hình phía dưới bằng `hien_huy_hieu` trong tab `CaiDat`.
+- **Thứ tự trên thiệp**:
+  1. **Cửa son**: khách mở link chỉ thấy hai cánh cửa son, rồng bên trái, phượng bên phải. Chạm con dấu 囍 (hoặc bất kỳ đâu) thì cửa mở ra với ánh vàng và kim tuyến, sau đó trình chiếu ảnh cưới (nếu có).
+  2. **Trang bìa**: chữ lồng trong khung hoa văn, tên cô dâu chú rể, ngày cưới, ngày âm lịch và đồng hồ đếm ngược.
+  3. **Ruột thiệp giấy ngà**: thông tin hai họ, tên khách, các "vé mời" cho từng nghi lễ (kèm số bàn nếu có), đường đi.
+  4. **Chuyện chúng mình và album cưới**: chạm một ảnh để xem trình chiếu từ ảnh đó.
+  5. **Thiệp hồi âm**.
+  6. **Hộp mừng**: mã QR nằm trong bao lì xì, chạm để mở.
+  7. **Sổ lưu bút** và lời kết.
+  - Trong cùng một phiên trình duyệt, tải lại trang sẽ vào thẳng ruột thiệp.
+  - Giao diện tự căn theo màn hình. Trên laptop và PC, trang bìa trải ngang với hai cặp long phụng đối xứng.
+  - Các phần hiện dần khi cuộn tới; máy bật chế độ giảm chuyển động thì hiện ngay, không có hiệu ứng.
+- **Hình rồng phượng**: cánh cửa, trang bìa và hoa văn nền dùng `site/assets/long-vu-phuong-tuong.svg`. Khung chữ lồng và khung mã QR dùng `site/assets/khung-qr.svg`. Muốn thay hình, giữ nguyên tên file. Vùng có màu trong SVG được tô vàng ánh kim bằng CSS (lớp `.art` trong `style.css`). Ẩn long phụng trên trang bìa bằng `hien_huy_hieu` trong tab `CaiDat`.
+- **Sheet tạo trước bản này**:
+  - Thêm các dòng `vai_chu_re`, `vai_co_dau`, `chu_long` vào tab `CaiDat` nếu muốn dùng.
+  - Thêm cột `ban_so` vào tab `Khach`. Vị trí cột không quan trọng, chỉ cần đúng tên.
+  - Chạy lại hàm `setup()` để tạo tab `ChuyenTinh`. Hàm này không ghi đè dữ liệu trong các tab đã có.
 - **Ảnh xem trước khi gửi link**: thay `site/assets/og.jpg` bằng ảnh cưới, khổ 1200 × 630, dưới 300 KB.
 - **Câu chữ trên thiệp**: nằm trong hàm `render()` của `site/assets/guest.js`.
 

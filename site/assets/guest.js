@@ -57,157 +57,251 @@
     return p + crc16(p);
   }
 
-  /* ---------- huy hiệu & đường lượn vàng ---------- */
-  function goldDefs(id) {
-    return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="520" y2="0" spreadMethod="reflect">
-      <stop offset="0" stop-color="#b8863a"/><stop offset=".35" stop-color="#f7e3a6"/><stop offset=".5" stop-color="#fff4cf"/><stop offset=".65" stop-color="#e9c46f"/><stop offset="1" stop-color="#b8863a"/>
-      ${still ? '' : '<animate attributeName="x1" values="-520;520" dur="7s" repeatCount="indefinite"/><animate attributeName="x2" values="0;1040" dur="7s" repeatCount="indefinite"/>'}</linearGradient></defs>`;
-  }
+  /* ---------- âm lịch Việt Nam (thuật toán Hồ Ngọc Đức, múi giờ +7) ---------- */
+  const lunar = (() => {
+    const INT = Math.floor, PI = Math.PI, TZ = 7;
+    function jd(dd, mm, yy) { const a = INT((14 - mm) / 12), y = yy + 4800 - a, m = mm + 12 * a - 3; let j = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - INT(y / 100) + INT(y / 400) - 32045; if (j < 2299161) j = dd + INT((153 * m + 2) / 5) + 365 * y + INT(y / 4) - 32083; return j; }
+    function newMoon(k) {
+      const T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = PI / 180, sin = Math.sin;
+      let J = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3 + 0.00033 * sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
+      const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3, Mp = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3, F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
+      let C = (0.1734 - 0.000393 * T) * sin(M * dr) + 0.0021 * sin(2 * dr * M);
+      C -= 0.4068 * sin(Mp * dr) - 0.0161 * sin(dr * 2 * Mp); C -= 0.0004 * sin(dr * 3 * Mp);
+      C += 0.0104 * sin(dr * 2 * F) - 0.0051 * sin(dr * (M + Mp)); C -= 0.0074 * sin(dr * (M - Mp)) - 0.0004 * sin(dr * (2 * F + M));
+      C -= 0.0004 * sin(dr * (2 * F - M)) - 0.0006 * sin(dr * (2 * F + Mp)); C += 0.0010 * sin(dr * (2 * F - Mp)) + 0.0005 * sin(dr * (2 * Mp + M));
+      const dt = T < -11 ? 0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3 : -0.000278 + 0.000265 * T + 0.000262 * T2;
+      return J + C - dt;
+    }
+    const nmDay = k => INT(newMoon(k) + 0.5 + TZ / 24);
+    function sunLong(d) {
+      const T = (d - 0.5 - TZ / 24 - 2451545.0) / 36525, T2 = T * T, dr = PI / 180;
+      const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2, L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
+      const DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M) + (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
+      let L = (L0 + DL) * dr; L -= PI * 2 * INT(L / (PI * 2)); return INT(L / PI * 6);
+    }
+    function month11(yy) { const k = INT((jd(31, 12, yy) - 2415021) / 29.530588853); let nm = nmDay(k); if (sunLong(nm) >= 9) nm = nmDay(k - 1); return nm; }
+    function leapOffset(a11) { const k = INT((a11 - 2415021.076998695) / 29.530588853 + 0.5); let last, i = 1, arc = sunLong(nmDay(k + i)); do { last = arc; i++; arc = sunLong(nmDay(k + i)); } while (arc !== last && i < 14); return i - 1; }
+    const CAN = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'], CHI = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
+    return function (p) { // p = {y,m,d} dương lịch -> "11 tháng 11 năm Bính Ngọ"
+      const day = jd(p.d, p.m, p.y), k = INT((day - 2415021.076998695) / 29.530588853);
+      let ms = nmDay(k + 1); if (ms > day) ms = nmDay(k);
+      let a11 = month11(p.y), b11 = a11, ly;
+      if (a11 >= ms) { ly = p.y; a11 = month11(p.y - 1); } else { ly = p.y + 1; b11 = month11(p.y + 1); }
+      const ld = day - ms + 1, diff = INT((ms - a11) / 29); let leap = false, lm = diff + 11;
+      if (b11 - a11 > 365) { const lo = leapOffset(a11); if (diff >= lo) { lm = diff + 10; leap = diff === lo; } }
+      if (lm > 12) lm -= 12; if (lm >= 11 && diff < 4) ly -= 1;
+      return `${ld} tháng ${lm}${leap ? ' nhuận' : ''} năm ${CAN[(ly + 6) % 10]} ${CHI[(ly + 8) % 12]}`;
+    };
+  })();
+
+  /* ---------- hoa văn, đèn lồng, kim tuyến ---------- */
   /* Hình rồng phượng nằm trong assets/*.svg (vẽ lại từ mẫu đã chọn), tô vàng ánh kim bằng CSS mask, xem lớp .art trong style.css. */
   const HY = 'M8 10H92M25 2V22M75 2V22M14 22H86M13 30h24v13h-24zM63 30h24v13h-24zM18 49l3 6M32 49l-3 6M68 49l3 6M82 49l-3 6M4 60H96M13 68h24v26h-24zM63 68h24v26h-24z'; // chữ 囍 vẽ bằng nét, để mọi máy hiển thị giống nhau
-  function hySeal(size = 30) { return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><path d="${HY}" fill="none" stroke="#8e1a1f" stroke-width="7" stroke-linecap="square"/></svg>`; }
-  function crest() { return '<div class="art art-lvpt" role="img" aria-label="Long Vũ Phượng Tường: rồng và phượng múa, dải lụa vàng ôm đôi nhẫn cưới"></div>'; }
-  let waveN = 0;
-  function wave() {
-    const id = 'gold-w' + (waveN++);
-    return `<svg class="wave" viewBox="0 0 520 22" preserveAspectRatio="none" aria-hidden="true">${goldDefs(id)}
-      <path d="M0 11 C40 2 70 20 110 11 S180 2 220 11" fill="none" stroke="url(#${id})" stroke-width="1.4"/>
-      <path d="M300 11 C340 20 370 2 410 11 S480 20 520 11" fill="none" stroke="url(#${id})" stroke-width="1.4"/>
-      <circle cx="260" cy="11" r="5" fill="url(#${id})"/><circle cx="260" cy="11" r="8.5" fill="none" stroke="url(#${id})" stroke-width=".9"/>
-      <path d="M249 9 c-4 -4 -9 -3 -10 1 M271 9 c4 -4 9 -3 10 1 M249 13 c-4 4 -9 3 -10 -1 M271 13 c4 4 9 3 10 -1" fill="none" stroke="url(#${id})" stroke-width="1"/></svg>`;
+  function hySeal(size = 30, color = '#8e1a1f') { return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><path d="${HY}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="square"/></svg>`; }
+  function lantern(side) {
+    return `<svg class="lantern ${side}" viewBox="0 0 46 110" aria-hidden="true"><line x1="23" y1="0" x2="23" y2="14" stroke="#c99a45" stroke-width="1.4"/><rect x="13" y="14" width="20" height="6" rx="1.5" fill="#c99a45"/><ellipse cx="23" cy="44" rx="20" ry="25" fill="#c4232c"/><g fill="none" stroke="#e8b86a" stroke-width=".9" opacity=".8"><ellipse cx="23" cy="44" rx="11" ry="25"/><ellipse cx="23" cy="44" rx="3" ry="25"/></g><ellipse cx="23" cy="40" rx="11" ry="12" fill="#ff7a3a" opacity=".35"/><rect x="13" y="68" width="20" height="6" rx="1.5" fill="#c99a45"/><g stroke="#e0a84a" stroke-width="1.2"><line x1="18" y1="74" x2="17" y2="104"/><line x1="23" y1="74" x2="23" y2="108"/><line x1="28" y1="74" x2="29" y2="104"/></g></svg>`;
   }
+  function sparks(n, petals = 0) { // vị trí cố định theo chỉ số để mỗi lần vẽ lại không nhảy lung tung
+    let h = '';
+    for (let i = 0; i < n; i++) {
+      const a = i * 137.5 * Math.PI / 180, r = 18 + (i * 29) % 34;
+      h += `<i class="spark s${i % 3}" style="left:${(50 + Math.cos(a) * r).toFixed(1)}%;top:${(48 + Math.sin(a) * r * 1.2).toFixed(1)}%;--dx:${(Math.cos(a) * 90).toFixed(0)}px;--dy:${(Math.sin(a) * 110 - 40).toFixed(0)}px;animation-delay:${(i * 0.37) % 3}s"></i>`;
+    }
+    for (let i = 0; i < petals; i++) h += `<i class="petal" style="left:${(8 + i * 83 / petals + (i % 2) * 6).toFixed(1)}%;animation-delay:${(i * 0.23).toFixed(2)}s;--r:${(i * 47) % 180 - 90}deg"></i>`;
+    return `<div class="sparks" aria-hidden="true">${h}</div>`;
+  }
+  const initial = n => (String(n || '').trim().split(/\s+/).pop() || '').charAt(0).toUpperCase();
+  function monogram(c) {
+    const m = String(c.monogram || '').split(/\s*&\s*|\s+và\s+|\s*\+\s*/i).map(s => s.trim()).filter(Boolean);
+    return m.length === 2 ? m : [initial(c.groom), initial(c.bride)];
+  }
+  const two = n => String(n).padStart(2, '0');
+  function cdParts(left) { return [Math.floor(left / D), Math.floor(left % D / H), Math.floor(left % H / 6e4), Math.floor(left % 6e4 / 1e3)]; }
+  function title(script, caps, paper) { return `<div class="ttl rv"><h2 class="script ${paper ? 'red-ink' : 'foil'}">${script}</h2>${caps ? `<p class="caps">${caps}</p>` : ''}</div>`; }
 
   /* ---------- hiển thị ---------- */
-  let S = null, giftSide = null;
-  // Khách chỉ thấy phong bì; chạm con dấu mới mở ruột thiệp. Nhớ trong phiên để tải lại hoặc gửi xác nhận không phải mở lại.
+  let S = null, giftSide = null, revealedOnce = false;
+  // Khách chỉ thấy cửa son; chạm con dấu mới mở ruột thiệp. Nhớ trong phiên để tải lại hoặc gửi xác nhận không phải mở lại.
   const OPEN_KEY = 'opened-' + CODE;
   let opened = (() => { try { return sessionStorage.getItem(OPEN_KEY) === '1'; } catch (e) { return false; } })() || /^#(rsvp|wish|gift)$/.test(location.hash);
 
   function render(keep) {
-    waveN = 0;
     const { cfg: c, events, route, fromFar, guest: x, wishes } = S;
+    const story = S.story || [];
     const ad = esc(x.addr.toLowerCase()), r = x.rsvp, p = parseD(c.date);
     giftSide = giftSide || x.side;
     const evs = events.slice().sort((a, b) => (evTime(a) || 0) - (evTime(b) || 0));
     const starts = (S.allEventTimes || events).map(evTime).filter(Boolean);
-    const target = starts.length ? Math.min(...starts) : null;
-    const left = target ? Math.max(0, target - Date.now()) : 0;
-    const dd = Math.floor(left / D), hh = Math.floor(left % D / H), mi = Math.floor(left % H / 6e4);
+    S.target = starts.length ? Math.min(...starts) : null;
+    const left = S.target ? S.target - Date.now() : 0;
+    const lunarText = c.lunar || (p ? lunar(p) : '');
+    const [m1, m2] = monogram(c);
+    const shortDate = p ? `${two(p.d)}.${two(p.m)}.${p.y}` : '';
+    const badge = e => e.host === 'trai' ? 'Nhà trai' : e.host === 'gai' ? 'Nhà gái' : x.table ? 'Bàn ' + x.table : '';
+    const hasGift = c.bank.trai.acc || c.bank.gai.acc;
     document.title = `Thiệp mời ${x.name} · ${c.groom} & ${c.bride}`;
 
     $('#app').classList.toggle('sealed', !opened);
     $('#app').innerHTML = `
-  <section class="envelope" id="env" aria-label="Phong bì thiệp mời" ${opened ? 'hidden' : ''}>
-    <div class="env-label">Thiệp mời riêng gửi</div>
-    <div class="env-name">${esc(x.name)}</div>
-    <div class="env-from">từ ${esc(c.groom)} &amp; ${esc(c.bride)}</div>
-    <div class="emblem" role="img" aria-label="Rồng phượng uốn quanh viên ngọc theo thế âm dương"><div class="art art-vong"></div><button class="seal" id="seal" type="button" aria-label="Mở thiệp">${hySeal()}</button></div>
-    <div class="seal-hint">Chạm con dấu để mở thiệp</div>
+  <section class="gate silk" id="env" aria-label="Thiệp mời: cánh cửa son, chạm con dấu để mở" ${opened ? 'hidden' : ''}>
+    ${c.showCrest ? '<div class="art hero-bg" aria-hidden="true"></div>' : ''}<div class="gate-rays" aria-hidden="true"></div>
+    ${lantern('l')}${lantern('r')}
+    <div class="gate-top"><p class="caps">Thiệp mời riêng gửi</p><p class="gate-name foil">${esc(x.name)}</p></div>
+    <div class="doors">
+      <div class="gate-peek" aria-hidden="true"><p class="caps">Lễ thành hôn</p><p class="script">${esc(c.groom)}<br>&amp; ${esc(c.bride)}</p></div>
+      ${['l', 'r'].map(s => `<div class="door ${s}" aria-hidden="true"><span class="pan p1"><i></i></span><span class="pan p2"></span><span class="pan p3"><i></i></span><div class="art door-art"></div><span class="knock"></span></div>`).join('')}
+      <span class="seal-ring" aria-hidden="true"></span>
+      <button class="gate-seal" id="seal" type="button" aria-label="Mở thiệp">${hySeal(46, '#7a1018')}</button>
+    </div>
+    <div class="gate-hint"><b>Chạm con dấu để mở cửa</b>${esc(c.groom)} &amp; ${esc(c.bride)}${shortDate ? ' · ' + shortDate : ''}</div>
+    ${sparks(16, 10)}
   </section>
 
   <div class="inside" id="inside" ${opened ? '' : 'hidden'}>
-  <div class="cover"><section class="couple" id="top" tabindex="-1">
-    <div class="song-hy">SONG HỶ · LỄ THÀNH HÔN</div>
-    ${c.showCrest ? crest() : ''}
-    <h1>${esc(c.groom)}<span class="amp">&amp;</span>${esc(c.bride)}</h1>
-    ${p ? `<div class="date-line"><div>${wd(c.date)}<small>tháng ${p.m}</small></div><div class="big">${p.d}</div><div>${p.y}<small>dương lịch</small></div></div>
-    ${c.lunar ? `<div class="lunar">Nhằm ngày ${esc(c.lunar)} âm lịch</div>` : ''}
-    ${target && left > 0 ? `<div class="countdown" aria-label="Thời gian còn lại"><div><b>${dd}</b><span>ngày</span></div><div><b>${hh}</b><span>giờ</span></div><div><b>${mi}</b><span>phút</span></div></div>` : ''}`
-        : `<div class="date-tbd">Ngày cưới sẽ được báo sau</div>`}
-  </section></div>
-  <div class="details">
-  ${wave()}
-  <section class="sec invite-text">
-    <div class="parents">
-      <div><b>Nhà trai</b>${esc(c.parents.trai.names).replace(/\n/g, '<br>')}<br><span class="muted">${esc(c.parents.trai.place)}</span></div>
-      <div><b>Nhà gái</b>${esc(c.parents.gai.names).replace(/\n/g, '<br>')}<br><span class="muted">${esc(c.parents.gai.place)}</span></div>
+  <section class="hero silk" id="top" tabindex="-1">
+    ${c.showCrest ? '<div class="art hero-bg" aria-hidden="true"></div><div class="art hero-flank l" aria-hidden="true"></div><div class="art hero-flank r" aria-hidden="true"></div>' : ''}
+    ${lantern('l')}${lantern('r')}
+    <div class="hero-in">
+      <div class="monogram" role="img" aria-label="Chữ lồng ${esc(m1)} và ${esc(m2)}"><div class="art monogram-frame"></div><div class="monogram-disc"><span class="foil flow">${esc(m1)}<i>&amp;</i>${esc(m2)}</span></div></div>
+      <p class="caps hero-kicker">Trân trọng báo tin lễ thành hôn</p>
+      <h1 class="hero-names foil flow"><span>${esc(c.groom)}</span> <span class="amp">&amp;</span> <span>${esc(c.bride)}</span></h1>
+      ${p ? `<div class="hero-date"><div class="side">${wd(c.date)}</div><div class="big foil">${p.d}</div><div class="side">Tháng ${p.m}</div></div>
+      <div class="hero-year">${p.y}</div>
+      ${lunarText ? `<p class="hero-lunar">Nhằm ngày ${esc(lunarText)}</p>` : ''}
+      ${left > 0 ? `<div class="cd" id="cd" aria-label="Thời gian còn lại đến ngày cưới">${cdParts(left).map((v, i) => `<div><b class="foil">${two(v)}</b><span>${['Ngày', 'Giờ', 'Phút', 'Giây'][i]}</span></div>`).join('')}</div>` : ''}`
+        : '<p class="hero-lunar">Ngày cưới sẽ được báo sau</p>'}
     </div>
-    <p>Trân trọng kính mời</p>
-    <span class="who">${esc(x.addr)}${x.addr.toLowerCase() === x.name.toLowerCase() ? '' : ` · ${esc(x.name)}`}</span>
-    <p>đến chung vui cùng gia đình chúng tôi trong ngày ${esc(c.groom)} và ${esc(c.bride)} nên duyên vợ chồng.<br>Sự hiện diện của ${ad} là niềm vinh hạnh cho hai gia đình.</p>
+    ${sparks(8)}
+    <a class="scroll-cue" href="#loimoi">Kéo xuống</a>
   </section>
-  ${wave()}
-  <section class="sec">
-    <h2>Lịch trình dành cho ${ad}</h2>
-    <p class="lead">Chỉ hiện những nghi lễ ${ad} được mời.</p>
-    <div class="events">${evs.map(e => {
-          const t = evTime(e); return `
-      <article class="ev">
-        <time>${esc(e.time || '--:--')}<small>${parseD(e.date) ? `${wd(e.date)} ${dmy(e.date).slice(0, 5)}` : 'ngày báo sau'}</small></time>
-        <div><h3>${esc(e.name)}</h3><p>${[hostLabel(e.host), e.note].filter(Boolean).map(esc).join(' · ')}<br>${esc(e.place)}</p>
-          <div class="chips">
-            <a class="btn" href="${esc(mapLink(e))}" target="_blank" rel="noopener">Chỉ đường</a>
-            ${t ? `<a class="btn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.name + ' ' + c.groom + ' & ' + c.bride)}&dates=${gcal(t)}/${gcal(t + 2 * H)}&location=${encodeURIComponent(e.place)}" target="_blank" rel="noopener">Thêm vào lịch</a>` : ''}
+
+  <section class="band paper" id="loimoi"><div class="paper-card">
+    <div class="parents2 rv">
+      <div><h3>Nhà trai</h3><p class="who">${esc(c.parents.trai.names).replace(/\n/g, '<br>')}</p><small>${esc(c.parents.trai.place)}</small></div>
+      <span class="hy">${hySeal(34, '#a51d27')}</span>
+      <div><h3>Nhà gái</h3><p class="who">${esc(c.parents.gai.names).replace(/\n/g, '<br>')}</p><small>${esc(c.parents.gai.place)}</small></div>
+    </div>
+    <p class="caps lead2 rv">Trân trọng báo tin lễ thành hôn của con chúng tôi</p>
+    <div class="couple2 rv">
+      <div><b>${esc(c.groom)}</b>${c.roleGroom ? `<small>${esc(c.roleGroom)}</small>` : ''}</div>
+      <span class="amp">&amp;</span>
+      <div><b>${esc(c.bride)}</b>${c.roleBride ? `<small>${esc(c.roleBride)}</small>` : ''}</div>
+    </div>
+    <div class="invitee rv"><small class="caps">Trân trọng kính mời</small><div class="invitee-name">${esc(x.name)}</div></div>
+    <p class="invite-p rv">đến chung vui cùng gia đình chúng tôi trong ngày ${esc(c.groom)} và ${esc(c.bride)} nên duyên vợ chồng. Sự hiện diện của ${ad} là niềm vinh hạnh cho hai gia đình.</p>
+    <h3 class="caps sub-h rv">Lịch trình dành cho ${ad}</h3>
+    <div class="tickets">${evs.map(e => {
+          const t = evTime(e), ep = parseD(e.date), b = badge(e); return `
+      <article class="ticket rv">
+        <div class="tk-stub"><time>${esc(e.time || '--:--')}</time><small>${ep ? `${wd(e.date)}<br>${two(ep.d)}.${two(ep.m)}` : 'ngày báo sau'}</small>${b ? `<span class="tk-badge">${esc(b)}</span>` : ''}</div>
+        <div class="tk-info"><h4>${esc(e.name)}</h4><p>${[hostLabel(e.host), e.note].filter(Boolean).map(esc).join(' · ')}${hostLabel(e.host) || e.note ? '<br>' : ''}${esc(e.place)}</p>
+          <div class="tk-acts">
+            <a href="${esc(mapLink(e))}" target="_blank" rel="noopener">Chỉ đường</a>
+            ${t ? `<a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.name + ' ' + c.groom + ' & ' + c.bride)}&dates=${gcal(t)}/${gcal(t + 2 * H)}&location=${encodeURIComponent(e.place)}" target="_blank" rel="noopener">Lưu vào lịch</a>` : ''}
           </div></div>
       </article>`;
-        }).join('') || '<p class="lead">Thông tin nghi lễ sẽ được cập nhật.</p>'}
+        }).join('') || '<p class="invite-p">Thông tin nghi lễ sẽ được cập nhật.</p>'}
     </div>
-  </section>
-  ${route.steps.length || c.helperPhone ? `${wave()}
-  <section class="sec">
-    <h2>Đường đến đám cưới${fromFar && route.label ? ` <span class="tag">từ ${esc(route.label)}</span>` : ''}</h2>
-    <p class="lead">${fromFar && route.label ? `Gợi ý riêng cho khách đi từ ${esc(route.label)}.` : 'Thông tin gửi xe và đi lại.'}${c.helperPhone ? ` Cần hỗ trợ, gọi ${esc(c.helperName)}: <a href="tel:${esc(c.helperPhone.replace(/\s/g, ''))}"><b>${esc(c.helperPhone)}</b></a>` : ''}</p>
-    <ol class="route">${route.steps.map(s => `<li><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join('')}</ol>
-  </section>` : ''}
-  ${wave()}
-  <section class="sec" id="rsvp">
-    <h2>Xác nhận tham dự</h2>
-    <p class="lead">Xin ${ad} phản hồi${dmy(c.rsvpBy) ? ` trước ${dmy(c.rsvpBy)}` : ''} để gia đình chuẩn bị chỗ ngồi chu đáo. Thiệp này giữ ${x.seats} chỗ.</p>
-    ${r ? `<div class="done-box" id="rsvpDone">${rsvpSummary(x, events)} <button class="btn" type="button" id="editRsvp" style="margin-left:8px">Sửa</button></div>` : ''}
-    <form class="rsvp ${r ? 'hidden' : ''}" id="rsvpForm">
-      <div class="seg" role="radiogroup" aria-label="Có tham dự không">
-        <input type="radio" name="st" id="st-yes" value="yes" ${r?.status === 'yes' || !r ? 'checked' : ''}><label for="st-yes">Sẽ đến</label>
-        <input type="radio" name="st" id="st-maybe" value="maybe" ${r?.status === 'maybe' ? 'checked' : ''}><label for="st-maybe">Chưa chắc</label>
-        <input type="radio" name="st" id="st-no" value="no" ${r?.status === 'no' ? 'checked' : ''}><label for="st-no">Không đến được</label>
-      </div>
-      <label class="field" for="ppl"><span>Số người đi cùng (tối đa ${x.seats})</span><input type="number" id="ppl" min="1" max="${x.seats}" value="${r?.people || x.seats}"></label>
-      ${evs.length > 1 ? `<fieldset class="checks"><legend>Sẽ dự</legend>
-        ${evs.map(e => `<label for="ev-${esc(e.id)}"><input type="checkbox" id="ev-${esc(e.id)}" value="${esc(e.id)}" ${!r || r.events?.includes(e.id) ? 'checked' : ''}> ${esc(e.name)} · ${esc(e.time)}</label>`).join('')}
-      </fieldset>` : evs.map(e => `<input type="hidden" class="ev-hidden" value="${esc(e.id)}">`).join('')}
-      ${fromFar ? `<fieldset class="checks"><legend>Hỗ trợ khách ở xa</legend>
-        <label for="need-shuttle"><input type="checkbox" id="need-shuttle" ${r?.shuttle ? 'checked' : ''}> Cần xe đón ở sân bay / bến xe</label>
-        <label for="need-room"><input type="checkbox" id="need-room" ${r?.room ? 'checked' : ''}> Cần hỗ trợ đặt phòng nghỉ</label></fieldset>` : ''}
-      <label class="field" for="rnote"><span>Ghi chú (ăn chay, dị ứng, đi cùng trẻ nhỏ…)</span><textarea id="rnote" rows="2">${esc(r?.note || '')}</textarea></label>
-      <div class="chips"><button class="btn solid" type="submit">Gửi xác nhận</button>${r ? '<button class="btn" type="button" id="cancelRsvp">Hủy, giữ như cũ</button>' : ''}</div>
-    </form>
-  </section>
-  ${wave()}
-  <section class="sec" id="wish">
-    <h2>Sổ lưu bút</h2>
-    <p class="lead">Để lại đôi lời cho ${esc(c.groom)} &amp; ${esc(c.bride)}. Lời chúc sẽ hiện cùng tên ${ad}.</p>
-    <form id="wishForm" class="rsvp">
-      <label class="field" for="wtext"><span class="sr">Lời chúc</span><textarea id="wtext" rows="3" maxlength="500" placeholder="Viết lời chúc…">${esc(x.wish?.text || '')}</textarea></label>
-      <div><button class="btn solid" type="submit">${x.wish ? 'Cập nhật lời chúc' : 'Gửi lời chúc'}</button></div>
-    </form>
-    <div class="wishes">${wishes.map(o => `<div class="wish"><p>${esc(o.text)}</p><small>${esc(o.name)} · ${ago(o.at)}</small></div>`).join('') || '<small class="muted">Chưa có lời chúc nào.</small>'}</div>
-  </section>
-  ${c.bank.trai.acc || c.bank.gai.acc ? `${wave()}
-  <section class="sec" id="gift">
-    <h2>Gửi quà mừng từ xa</h2>
-    <p class="lead">Dành cho ai ở xa hoặc không thể có mặt. Sự hiện diện và lời chúc đã là món quà quý nhất với chúng tôi.</p>
-    <div id="giftClosed"><button class="btn" type="button" id="openGift">Hiện thông tin chuyển khoản</button></div>
-    <div id="giftOpen" class="hidden">
-      <div class="gift-tabs" role="group" aria-label="Chọn bên nhận">
-        ${['trai', 'gai'].filter(s => c.bank[s].acc).map(s => `<button type="button" data-side="${s}" aria-pressed="${giftSide === s}">Mừng nhà ${s === 'trai' ? 'trai' : 'gái'}</button>`).join('')}
-      </div>
-      <div class="gift-body"><div class="qr-frame"><div class="qr-box"><div id="qr"></div><span class="qr-hy" id="qrHy">${hySeal(40)}</span></div></div><div class="bank" id="bankInfo"></div></div>
+    ${route.steps.length || c.helperPhone ? `
+    <h3 class="caps sub-h rv">Đường đến đám cưới${fromFar && route.label ? ` · từ ${esc(route.label)}` : ''}</h3>
+    <p class="invite-p rv">${fromFar && route.label ? `Gợi ý riêng cho khách đi từ ${esc(route.label)}.` : 'Thông tin gửi xe và đi lại.'}${c.helperPhone ? ` Cần hỗ trợ, gọi ${esc(c.helperName)}: <a href="tel:${esc(c.helperPhone.replace(/\s/g, ''))}"><b>${esc(c.helperPhone)}</b></a>` : ''}</p>
+    <ol class="route rv">${route.steps.map(s => `<li><b>${esc(s[0])}</b><span>${esc(s[1])}</span></li>`).join('')}</ol>` : ''}
+  </div></section>
+
+  ${story.length || PHOTOS.length ? `
+  <section class="band red silk" id="story"><div class="band-in">
+    ${story.length ? `${title('Chuyện chúng mình', 'Từ lần đầu gặp đến ngày chung đôi')}
+    <ol class="timeline">${story.map((m, i) => `
+      <li class="ms ${i % 2 ? 'flip' : ''} rv">
+        <div class="ms-ph">${m.photo ? `<img src="${esc(photoUrl(m.photo))}" alt="${esc(m.title)}" loading="lazy">` : `<span class="ms-hy">${hySeal(40, '#e6c27a')}</span>`}</div>
+        <div class="ms-yr">${esc(m.year)}</div>
+        <div class="ms-tx"><h3>${esc(m.title)}</h3>${m.text ? `<p>${esc(m.text)}</p>` : ''}</div>
+      </li>`).join('')}</ol>` : ''}
+    ${PHOTOS.length ? `<h3 class="caps album-h rv">Album cưới</h3>
+    <div class="album n${Math.min(4, PHOTOS.length)} rv">${PHOTOS.slice(0, 4).map((u, i) => `<button type="button" class="album-tile" data-i="${i}" aria-label="Xem ảnh cưới ${i + 1}" style="background-image:url(&quot;${esc(u.replace(/["\\]/g, '\\$&'))}&quot;)"></button>`).join('')}</div>
+    <button type="button" class="album-all rv" data-i="0">Xem ${PHOTOS.length > 4 ? `tất cả ${PHOTOS.length} ảnh` : 'trình chiếu'} <span aria-hidden="true">›</span></button>` : ''}
+  </div></section>` : ''}
+
+  <section class="band red silk" id="rsvp"><div class="band-in">
+    ${hasGift ? '' : title('Hồi âm', '')}
+    <div class="paper-card on-red rv">
+      <h2 class="reply-title">Thiệp hồi âm</h2>
+      <p class="caps reply-sub">${dmy(c.rsvpBy) ? `Xin phản hồi trước ${dmy(c.rsvpBy).replace(/\//g, '.')}` : 'Xin cho gia đình biết'}</p>
+      <p class="reply-lead">Để gia đình chuẩn bị chỗ ngồi chu đáo. Thiệp này giữ ${x.seats} chỗ cho ${ad}.</p>
+      ${r ? `<div class="done-box" id="rsvpDone">${rsvpSummary(x, events)} <button class="btn" type="button" id="editRsvp">Sửa</button></div>` : ''}
+      <form class="reply ${r ? 'hidden' : ''}" id="rsvpForm">
+        <div class="stamps" role="radiogroup" aria-label="Có tham dự không">
+          ${[['yes', '✓', 'Sẽ đến'], ['maybe', '?', 'Chưa chắc'], ['no', '✕', 'Không đến được']].map(([v, i, l]) => `<input type="radio" name="st" id="st-${v}" value="${v}" ${r?.status === v || (!r && v === 'yes') ? 'checked' : ''}><label for="st-${v}"><i aria-hidden="true">${i}</i>${l}</label>`).join('')}
+        </div>
+        <div class="stepper"><label for="ppl">Số người</label><button type="button" data-step="-1" aria-label="Bớt một người">−</button><input type="number" id="ppl" min="1" max="${x.seats}" value="${r?.people || x.seats}" inputmode="numeric"><button type="button" data-step="1" aria-label="Thêm một người">+</button><small>tối đa ${x.seats}</small></div>
+        ${evs.length > 1 ? `<fieldset class="checks"><legend>Sẽ dự</legend>
+          ${evs.map(e => `<label for="ev-${esc(e.id)}"><input type="checkbox" id="ev-${esc(e.id)}" value="${esc(e.id)}" ${!r || r.events?.includes(e.id) ? 'checked' : ''}> ${esc(e.name)} · ${esc(e.time)}</label>`).join('')}
+        </fieldset>` : evs.map(e => `<input type="hidden" class="ev-hidden" value="${esc(e.id)}">`).join('')}
+        ${fromFar ? `<fieldset class="checks"><legend>Hỗ trợ khách ở xa</legend>
+          <label for="need-shuttle"><input type="checkbox" id="need-shuttle" ${r?.shuttle ? 'checked' : ''}> Cần xe đón ở sân bay / bến xe</label>
+          <label for="need-room"><input type="checkbox" id="need-room" ${r?.room ? 'checked' : ''}> Cần hỗ trợ đặt phòng nghỉ</label></fieldset>` : ''}
+        <label class="field" for="rnote"><span>Ghi chú (ăn chay, dị ứng, đi cùng trẻ nhỏ…)</span><textarea id="rnote" rows="2">${esc(r?.note || '')}</textarea></label>
+        <div class="reply-acts"><button class="btn-gold" type="submit">Gửi hồi âm</button>${r ? '<button class="btn" type="button" id="cancelRsvp">Hủy, giữ như cũ</button>' : ''}</div>
+      </form>
+    </div>
+  </div></section>
+
+  ${hasGift ? `
+  <section class="band red silk" id="gift"><div class="band-in">
+    ${title('Hộp mừng cưới', 'Gửi quà mừng từ xa')}
+    <p class="band-lead rv">Dành cho ai ở xa hoặc không thể có mặt. Sự hiện diện và lời chúc đã là món quà quý nhất với chúng tôi.</p>
+    <div class="gift-tabs rv" role="group" aria-label="Chọn bên nhận">
+      ${['trai', 'gai'].filter(s => c.bank[s].acc).map(s => `<button type="button" data-side="${s}" aria-pressed="${giftSide === s}">Mừng nhà ${s === 'trai' ? 'trai' : 'gái'}</button>`).join('')}
+    </div>
+    <div class="lixi rv" id="lixi">
+      <div class="lixi-flap" aria-hidden="true"></div>
+      <div class="lixi-card"><p class="caps lixi-label" id="lixiLabel"></p><div class="qr-frame"><div class="qr-box"><div id="qr"></div><span class="qr-hy hidden" id="qrHy">${hySeal(40)}</span></div></div></div>
+      <button class="lixi-front" id="openGift" type="button" aria-expanded="false" aria-controls="giftOpen"><span class="lixi-seal">${hySeal(30, '#7a1018')}</span><span class="caps" id="lixiHint">Chạm để mở bao lì xì</span></button>
+    </div>
+    <div id="giftOpen" class="gift-open hidden">
+      <div class="bank" id="bankInfo"></div>
       <div class="gift-foot">
         <label class="field" for="gamt"><span>Số tiền đã gửi (không bắt buộc)</span><input type="number" id="gamt" min="0" step="50000" placeholder="Ví dụ 500000" value="${x.gift?.amount || ''}"></label>
         <div class="chips"><button class="btn solid" type="button" id="sentGift">${x.gift?.selfReported ? 'Đã báo gửi · cập nhật' : 'Tôi đã chuyển khoản'}</button><button class="btn" type="button" id="closeGift">Thu gọn</button></div>
       </div>
     </div>
-  </section>` : ''}
-  ${c.livestream ? `${wave()}
-  <section class="sec center">
-    <h2>Không thể đến?</h2>
-    <p class="lead">Buổi lễ được phát trực tiếp cho người thân ở xa.</p>
-    <a class="btn" href="${esc(c.livestream)}" target="_blank" rel="noopener">Mở link xem trực tiếp</a>
-  </section>` : ''}
-  <p class="foot">Thiệp riêng mã ${esc(x.code.toUpperCase())} · Xin đừng chuyển tiếp link này, vì phần xác nhận gắn với tên ${ad}.</p>
-  </div></div>`;
+  </div></section>` : ''}
+
+  <section class="band paper" id="wish"><div class="paper-card">
+    ${title('Sổ lưu bút', `Đôi lời gửi ${esc(c.groom)} &amp; ${esc(c.bride)}`, true)}
+    <form id="wishForm" class="reply rv">
+      <label class="field" for="wtext"><span class="sr">Lời chúc</span><textarea id="wtext" rows="3" maxlength="500" placeholder="Viết lời chúc… (hiện cùng tên ${ad})">${esc(x.wish?.text || '')}</textarea></label>
+      <div class="reply-acts"><button class="btn-gold" type="submit">${x.wish ? 'Cập nhật lời chúc' : 'Gửi lời chúc'}</button></div>
+    </form>
+    <div class="wishes rv">${wishes.map(o => `<figure class="wish"><blockquote>${esc(o.text)}</blockquote><figcaption>${esc(o.name)} · ${ago(o.at)}</figcaption></figure>`).join('') || '<small class="muted">Chưa có lời chúc nào. Hãy là người đầu tiên!</small>'}</div>
+  </div></section>
+
+  <section class="band red silk closing"><div class="band-in">
+    ${c.livestream ? `<div class="live rv"><p class="caps">Không thể đến?</p><p>Buổi lễ được phát trực tiếp cho người thân ở xa.</p><a class="btn" href="${esc(c.livestream)}" target="_blank" rel="noopener">Mở link xem trực tiếp</a></div>` : ''}
+    <div class="ttl rv"><h2 class="script foil flow">Hẹn gặp nhau ngày vui</h2><p class="caps">${esc(c.groom)} &amp; ${esc(c.bride)}${shortDate ? ' · ' + shortDate : ''}</p></div>
+    <div class="closing-hy rv">${hySeal(40, '#e6c27a')}</div>
+    <p class="foot">Thiệp riêng mã ${esc(x.code.toUpperCase())} · Xin đừng chuyển tiếp link này, vì phần xác nhận gắn với tên ${ad}.</p>
+  </div></section>
+  </div>`;
 
     bind();
-    if (keep === 'gift') openGift();
+    reveal();
+    if (keep === 'gift') openGift(true);
+  }
+
+  /* hiện dần từng phần khi cuộn tới; lần vẽ lại sau khi gửi xác nhận thì hiện ngay */
+  let io = null;
+  function reveal() {
+    const els = document.querySelectorAll('.rv:not(.in)');
+    if (still || revealedOnce || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); revealedOnce = true; return; }
+    revealedOnce = true;
+    io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
+    els.forEach(e => io.observe(e));
+  }
+  function tick() { // đồng hồ đếm ngược chạy từng giây
+    const el = $('#cd'); if (!el || !S.target) return;
+    const left = S.target - Date.now(); if (left <= 0) { el.remove(); return; }
+    const v = cdParts(left); el.querySelectorAll('b').forEach((b, i) => { const t = two(v[i]); if (b.textContent !== t) b.textContent = t; });
   }
 
   function rsvpSummary(x, events) {
@@ -229,7 +323,16 @@
     } catch (e) { toast('Chưa gửi được: ' + e.message + '. Vui lòng thử lại.'); btn.disabled = false; btn.textContent = old; }
   }
 
-  function openGift() { $('#giftClosed').classList.add('hidden'); $('#giftOpen').classList.remove('hidden'); drawGift(); }
+  function openGift(instant) {
+    const l = $('#lixi'); if (!l) return;
+    if (instant) { l.classList.add('instant'); requestAnimationFrame(() => requestAnimationFrame(() => l.classList.remove('instant'))); }
+    l.classList.add('open'); $('#openGift').setAttribute('aria-expanded', 'true'); $('#lixiHint').textContent = 'Quét mã để mừng';
+    $('#giftOpen').classList.remove('hidden'); drawGift();
+  }
+  function closeGift() {
+    $('#lixi').classList.remove('open'); $('#openGift').setAttribute('aria-expanded', 'false'); $('#lixiHint').textContent = 'Chạm để mở bao lì xì';
+    $('#giftOpen').classList.add('hidden'); backTo('#gift'); $('#openGift').focus();
+  }
   function drawGift() {
     const c = S.cfg; if (!c.bank[giftSide].acc) giftSide = c.bank.trai.acc ? 'trai' : 'gai';
     const b = c.bank[giftSide], memo = giftMemo(S.guest.code), box = $('#qr');
@@ -240,6 +343,7 @@
     if (ok) new QRCode(box, { text: vietqr({ bin: b.bin, acc: b.acc, memo }), width: 328, height: 328, colorDark: '#3d0a0d', colorLight: '#fffaf0', correctLevel: QRCode.CorrectLevel.H });
     else box.innerHTML = '<div class="qr-missing">Không tạo được mã QR. Hãy chuyển khoản theo thông tin bên dưới.</div>';
     $('#qrHy').classList.toggle('hidden', !ok);
+    $('#lixiLabel').textContent = `Mừng nhà ${giftSide === 'trai' ? 'trai' : 'gái'} · ${b.bankName || BANK_NAMES[b.bin] || b.bin}`;
     $('#bankInfo').innerHTML = `<dl>
       <dt>Ngân hàng</dt><dd>${esc(b.bankName || BANK_NAMES[b.bin] || b.bin)}</dd>
       <dt>Chủ TK</dt><dd>${esc(b.holder)}</dd>
@@ -322,7 +426,7 @@
     PHOTOS = DEMO && folder.length ? folder : folder.concat(sheet); // bản thử: có ảnh thật trong site/anh-cuoi/ thì thay ảnh mẫu
     if (PHOTOS[0]) new Image().src = PHOTOS[0]; // tải trước ảnh đầu trong lúc khách còn ở phong bì
   }
-  function slideshow(done) {
+  function slideshow(done, start = 0) {
     const c = S.cfg, n = PHOTOS.length, DUR = 4000;
     const el = document.createElement('div');
     el.className = 'slides'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', `Ảnh cưới ${c.groom} và ${c.bride}`);
@@ -368,7 +472,7 @@
     document.addEventListener('keydown', onKey);
     requestAnimationFrame(() => el.classList.add('in'));
     el.querySelector('.slides-skip').focus({ preventScroll: true });
-    go(0);
+    go(start);
   }
 
   function openCard() {
@@ -376,20 +480,22 @@
     opened = true;
     try { sessionStorage.setItem(OPEN_KEY, '1'); } catch (e) { }
     music.play();
-    $('#env').classList.add('opened');
+    const gate = $('#env'); gate.classList.add('opening');
     const show = () => {
       $('#app').classList.remove('sealed');
       const ins = $('#inside'); ins.hidden = false; ins.classList.add('reveal');
       scrollTo(0, 0); $('#top').focus({ preventScroll: true });
     };
-    const next = () => { $('#env').hidden = true; photosReady.then(() => PHOTOS.length ? slideshow(show) : show()); };
-    if (still) next(); else setTimeout(next, 900);
+    const next = () => { gate.hidden = true; photosReady.then(() => PHOTOS.length ? slideshow(show) : show()); };
+    if (still) next(); else { setTimeout(() => gate.classList.add('fade'), 1900); setTimeout(next, 2500); } // cửa mở, ánh vàng, rồi mờ dần
   }
 
   function bind() {
     $('#env').onclick = openCard; // chạm con dấu hoặc bất kỳ đâu trên phong bì
     const ed = $('#editRsvp'); if (ed) ed.onclick = () => { $('#rsvpDone').classList.add('hidden'); $('#rsvpForm').classList.remove('hidden'); };
     const cr = $('#cancelRsvp'); if (cr) cr.onclick = () => { $('#rsvpForm').reset(); $('#rsvpForm').classList.add('hidden'); $('#rsvpDone').classList.remove('hidden'); backTo('#rsvp'); $('#editRsvp').focus(); };
+    document.querySelectorAll('.stepper button').forEach(b => b.onclick = () => { const i = $('#ppl'); i.value = Math.min(S.guest.seats, Math.max(1, (+i.value || 1) + +b.dataset.step)); });
+    document.querySelectorAll('.album-tile, .album-all').forEach(b => b.onclick = () => slideshow(() => b.focus({ preventScroll: true }), +b.dataset.i));
     $('#rsvpForm').onsubmit = e => {
       e.preventDefault();
       const st = document.querySelector('input[name=st]:checked').value;
@@ -404,9 +510,9 @@
       act(e.submitter || $('#wishForm button'), 'wish', { text: t }, 'Cảm ơn lời chúc của bạn!');
     };
     if ($('#openGift')) {
-      $('#openGift').onclick = openGift;
-      $('#closeGift').onclick = () => { $('#giftOpen').classList.add('hidden'); $('#giftClosed').classList.remove('hidden'); backTo('#gift'); $('#openGift').focus(); };
-      document.querySelectorAll('.gift-tabs button').forEach(b => b.onclick = () => { giftSide = b.dataset.side; drawGift(); });
+      $('#openGift').onclick = () => $('#lixi').classList.contains('open') ? closeGift() : openGift();
+      $('#closeGift').onclick = closeGift;
+      document.querySelectorAll('.gift-tabs button').forEach(b => b.onclick = () => { giftSide = b.dataset.side; if ($('#lixi').classList.contains('open')) drawGift(); else openGift(); });
       $('#sentGift').onclick = e => act(e.currentTarget, 'gift', { side: giftSide, amount: Math.max(0, +$('#gamt').value || 0) }, 'Cảm ơn bạn! Cô dâu chú rể sẽ nhận được thông báo.', 'gift');
     }
   }
@@ -417,8 +523,10 @@
     try {
       const data = await load();
       if (!data.ok) throw new Error(data.error);
-      S = data; render();
-      music.setup(S.cfg); photosReady = loadPhotos(S.cfg);
+      S = data;
+      await loadPhotos(S.cfg); // danh sách ảnh cần có trước khi vẽ album
+      render(); setInterval(tick, 1000);
+      music.setup(S.cfg);
       if (opened) music.play(); // đã mở trong phiên này: phát lại nhạc khi trình duyệt cho phép
       if (opened && location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
       const k = 'viewed-' + CODE;

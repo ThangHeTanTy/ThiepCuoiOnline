@@ -21,7 +21,8 @@ const SHEETS = {
   CaiDat: ['khoa', 'gia_tri', 'mo_ta'],
   NghiLe: ['ma', 'ten', 'to_chuc_tai', 'ngay', 'gio', 'dia_chi', 'link_ban_do', 'ghi_chu'],
   LoTrinh: ['ma_noi', 'ten_noi', 'tieu_de', 'mo_ta'],
-  Khach: ['ma', 'ten_hien_thi', 'cach_goi', 'ben', 'so_ghe', 'nghi_le', 'den_tu', 'ghi_chu_noi_bo',
+  ChuyenTinh: ['nam', 'tieu_de', 'mo_ta', 'anh'],
+  Khach: ['ma', 'ten_hien_thi', 'cach_goi', 'ben', 'so_ghe', 'nghi_le', 'den_tu', 'ghi_chu_noi_bo', 'ban_so',
     'luot_xem', 'xem_lan_dau', 'xem_gan_nhat',
     'xac_nhan', 'so_nguoi', 'nghi_le_du', 'can_xe', 'can_phong', 'ghi_chu_khach', 'xac_nhan_luc',
     'loi_chuc', 'loi_chuc_luc',
@@ -49,11 +50,14 @@ function setup() {
     CaiDat: [
       ['chu_re', 'Minh Quân', 'Tên chú rể hiển thị trên thiệp'],
       ['co_dau', 'Thu Hà', 'Tên cô dâu'],
+      ['vai_chu_re', 'Trưởng nam', 'Thứ bậc của chú rể trong nhà (Trưởng nam, Thứ nam, Út nam…). Để trống thì ẩn'],
+      ['vai_co_dau', 'Thứ nữ', 'Thứ bậc của cô dâu (Trưởng nữ, Thứ nữ, Út nữ…). Để trống thì ẩn'],
+      ['chu_long', '', 'Chữ lồng trên bìa thiệp, ví dụ: Q & H. Để trống: lấy chữ cái đầu của tên gọi'],
       ['ngay_cuoi', '', 'Ngày cưới dương lịch, dạng 2026-12-19. Để trống nếu chưa chốt'],
-      ['am_lich', '', 'Ngày âm lịch tự nhập, ví dụ: 11 tháng 11 năm Bính Ngọ'],
+      ['am_lich', '', 'Để trống: thiệp tự tính ngày âm lịch từ ngày cưới. Chỉ nhập nếu muốn ghi khác, ví dụ: 11 tháng 11 năm Bính Ngọ'],
       ['han_xac_nhan', '', 'Hạn khách xác nhận, dạng 2026-12-05'],
       ['so_khach_du_kien', 250, 'Chỉ hiện trên trang admin'],
-      ['hien_huy_hieu', true, 'TRUE: hiện hình rồng phượng nét vàng dưới phong bì; FALSE: ẩn'],
+      ['hien_huy_hieu', true, 'TRUE: hiện hình rồng phượng nét vàng trên bìa thiệp; FALSE: ẩn'],
       ['dia_chi_trang', 'https://ten-ban.github.io/thiep-cuoi-online/', 'Địa chỉ gốc của trang (có dấu / ở cuối). Link khách = địa chỉ này + m/<mã>/'],
       ['livestream', '', 'Link xem trực tiếp, để trống thì ẩn mục này'],
       ['nhac_nen', '', 'Nhạc nền khi mở thiệp. Để trống: Canon in D (mặc định). Dán link file .mp3 để đổi bài. Ghi "tắt" để không dùng nhạc'],
@@ -82,8 +86,13 @@ function setup() {
       ['hcm', 'TP. Hồ Chí Minh', 'Bay Tân Sơn Nhất → Đà Nẵng', 'Khoảng 1 giờ 20 phút bay.'],
       ['', 'Tại chỗ', 'Gửi xe', 'Ô tô và xe máy gửi tại tầng hầm nơi tổ chức tiệc.']
     ],
+    ChuyenTinh: [
+      ['2019', 'Lần đầu gặp', 'Quán cà phê nhỏ bên sông Hàn, một chiều mưa.', ''],
+      ['2025', 'Lời cầu hôn', 'Hội An, đêm rằm, giữa phố đèn lồng.', ''],
+      ['2026', 'Về chung một nhà', 'Và chúng mình muốn có bạn ở đó.', '']
+    ],
     Khach: [
-      ['', 'Anh Tuấn & chị Mai', 'Anh chị', 'trai', 2, 'tiec', 'hanoi', 'Bạn đại học'],
+      ['', 'Anh Tuấn & chị Mai', 'Anh chị', 'trai', 2, 'tiec', 'hanoi', 'Bạn đại học', 12],
       ['', 'Bác Hai Lộc & gia đình', 'Bác và gia đình', 'trai', 4, 'th,tiec', '', ''],
       ['', 'Chị Ngọc Anh', 'Chị', 'gai', 1, 'vq,tiec', 'hcm', '']
     ],
@@ -175,7 +184,8 @@ function readConfig_() {
   };
   let site = str_(kv.dia_chi_trang); if (site && !/\/$/.test(site)) site += '/';
   return {
-    groom: str_(kv.chu_re), bride: str_(kv.co_dau), date: dateStr_(kv.ngay_cuoi), lunar: str_(kv.am_lich),
+    groom: str_(kv.chu_re), bride: str_(kv.co_dau), roleGroom: str_(kv.vai_chu_re), roleBride: str_(kv.vai_co_dau), monogram: str_(kv.chu_long),
+    date: dateStr_(kv.ngay_cuoi), lunar: str_(kv.am_lich),
     rsvpBy: dateStr_(kv.han_xac_nhan), expected: Number(kv.so_khach_du_kien) || 0, showCrest: kv.hien_huy_hieu === '' ? true : bool_(kv.hien_huy_hieu),
     siteUrl: site, livestream: str_(kv.livestream), music: str_(kv.nhac_nen),
     photos: str_(kv.anh_cuoi).split(/[\n,;]+/).map(s => s.trim()).filter(s => /^https?:\/\//.test(s)),
@@ -203,10 +213,18 @@ function readRoutes_() {
   return out;
 }
 
+// Tab ChuyenTinh: mỗi dòng một mốc (năm, tiêu đề, mô tả, link ảnh). Sheet cũ chưa có tab này thì bỏ qua phần chuyện tình.
+function readStory_() {
+  if (!sheet_('ChuyenTinh')) return [];
+  return table_('ChuyenTinh').rows.filter(r => str_(r.tieu_de)).map(r => ({
+    year: r.nam instanceof Date ? Utilities.formatDate(r.nam, TZ, 'yyyy') : str_(r.nam), title: str_(r.tieu_de), text: str_(r.mo_ta), photo: str_(r.anh)
+  }));
+}
+
 function guestOut_(r, full) {
   const g = {
     code: str_(r.ma), name: str_(r.ten_hien_thi), addr: str_(r.cach_goi) || str_(r.ten_hien_thi), side: str_(r.ben) === 'gai' ? 'gai' : 'trai',
-    seats: Math.max(1, Number(r.so_ghe) || 1), events: str_(r.nghi_le).toLowerCase().split(/[\s,;]+/).filter(Boolean), from: str_(r.den_tu).toLowerCase(),
+    seats: Math.max(1, Number(r.so_ghe) || 1), table: str_(r.ban_so), events: str_(r.nghi_le).toLowerCase().split(/[\s,;]+/).filter(Boolean), from: str_(r.den_tu).toLowerCase(),
     rsvp: str_(r.xac_nhan) ? { status: str_(r.xac_nhan), people: Number(r.so_nguoi) || 0, events: str_(r.nghi_le_du).split(/[\s,;]+/).filter(Boolean), shuttle: bool_(r.can_xe), room: bool_(r.can_phong), note: str_(r.ghi_chu_khach), at: ms_(r.xac_nhan_luc) } : null,
     wish: str_(r.loi_chuc) ? { text: str_(r.loi_chuc), at: ms_(r.loi_chuc_luc) } : null,
     gift: (str_(r.qua_bao_luc) || str_(r.sao_ke_so_tien)) ? { side: str_(r.qua_ben) || str_(r.ben), amount: Number(r.qua_so_tien_bao) || 0, at: ms_(r.qua_bao_luc), selfReported: !!str_(r.qua_bao_luc), matched: !!str_(r.sao_ke_so_tien), matchedAmount: Number(r.sao_ke_so_tien) || 0 } : null
@@ -272,7 +290,7 @@ function guestData_(code) {
   const myEvents = events.filter(ev => g.events.includes(ev.id));
   const route = routes[g.from] || routes[''] || { label: '', steps: [] };
   delete cfg.expected;
-  return { ok: true, cfg, events: myEvents, allEventTimes: events.map(ev => ({ date: ev.date, time: ev.time })), route, fromFar: !!(g.from && routes[g.from]), guest: g, wishes };
+  return { ok: true, cfg, events: myEvents, allEventTimes: events.map(ev => ({ date: ev.date, time: ev.time })), route, fromFar: !!(g.from && routes[g.from]), guest: g, wishes, story: readStory_() };
 }
 
 function guestAction_(b) {
