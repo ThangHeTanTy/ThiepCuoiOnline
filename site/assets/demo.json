@@ -3,6 +3,9 @@
  "cfg": {
   "groom": "Minh Quân",
   "bride": "Thu Hà",
+  "roleGroom": "Trưởng nam",
+  "roleBride": "Thứ nữ",
+  "monogram": "",
   "date": "2026-12-19",
   "lunar": "",
   "rsvpBy": "2026-12-05",
@@ -10,7 +13,11 @@
   "siteUrl": "https://ten-ban.github.io/thiep-cuoi-online/",
   "livestream": "https://www.youtube.com/",
   "music": "",
-  "photos": ["assets/anh-mau/1.jpg", "assets/anh-mau/2.jpg", "assets/anh-mau/3.jpg"],
+  "photos": [
+   "assets/anh-mau/1.jpg",
+   "assets/anh-mau/2.jpg",
+   "assets/anh-mau/3.jpg"
+  ],
   "helperName": "Anh Hoàng (em trai chú rể)",
   "helperPhone": "0905 000 111",
   "parents": {
@@ -101,13 +108,34 @@
   "from": "hanoi",
   "rsvp": null,
   "wish": null,
-  "gift": null
+  "gift": null,
+  "table": "12"
  },
  "wishes": [
   {
    "name": "Bạn Khánh Vy",
    "text": "Cuối cùng cũng chờ được ngày này! Yêu hai bạn",
    "at": 1793800000000
+  }
+ ],
+ "story": [
+  {
+   "year": "2019",
+   "title": "Lần đầu gặp",
+   "text": "Quán cà phê nhỏ bên sông Hàn, một chiều mưa.",
+   "photo": "assets/anh-mau/2.jpg"
+  },
+  {
+   "year": "2025",
+   "title": "Lời cầu hôn",
+   "text": "Hội An, đêm rằm, giữa phố đèn lồng.",
+   "photo": "assets/anh-mau/3.jpg"
+  },
+  {
+   "year": "2026",
+   "title": "Về chung một nhà",
+   "text": "Và chúng mình muốn có bạn ở đó.",
+   "photo": "assets/anh-mau/1.jpg"
   }
  ]
 }
