@@ -475,19 +475,42 @@
     go(start);
   }
 
-  function openCard() {
+  /* ---------- long phụng 3D bay ra từ cửa son (long-phung-3d.js); máy không hợp hoặc mạng chậm thì cửa mở kiểu đơn giản ---------- */
+  const FLY_3D = true; // đổi thành false nếu không muốn dùng
+  let flight = Promise.resolve(null);
+  function prepareFlight() {
+    const net = navigator.connection || {}, force = CFG.fly3d === 'force';
+    if (!FLY_3D || opened || still || net.saveData || /2g/.test(net.effectiveType || '') || navigator.deviceMemory < 2 && !force) return;
+    flight = new Promise((ok, no) => { const s = document.createElement('script'); s.src = CFG.assetBase + 'long-phung-3d.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
+      .then(() => document.fonts.ready).then(() => LongPhung3D.create($('#env'), CFG.assetBase, force)).catch(e => { console.warn('Không dùng được bản 3D:', e); return null; });
+  }
+
+  async function openCard() {
     if (opened) return;
     opened = true;
     try { sessionStorage.setItem(OPEN_KEY, '1'); } catch (e) { }
     music.play();
-    const gate = $('#env'); gate.classList.add('opening');
+    const gate = $('#env');
     const show = () => {
       $('#app').classList.remove('sealed');
       const ins = $('#inside'); ins.hidden = false; ins.classList.add('reveal');
       scrollTo(0, 0); $('#top').focus({ preventScroll: true });
     };
     const next = () => { gate.hidden = true; photosReady.then(() => PHOTOS.length ? slideshow(show) : show()); };
-    if (still) next(); else { setTimeout(() => gate.classList.add('fade'), 1900); setTimeout(next, 2500); } // cửa mở, ánh vàng, rồi mờ dần
+    if (still) return next();
+    $('#seal').classList.add('pressed');
+    const bay = await Promise.race([flight, new Promise(r => setTimeout(r, 900))]); // khách chạm sớm: chờ tối đa 0,9 giây
+    if (!bay) { flight.then(b => b && b.dispose()); gate.classList.add('opening'); setTimeout(() => gate.classList.add('fade'), 1900); setTimeout(next, 2500); return; } // cửa mở, ánh vàng, rồi mờ dần
+    const skip = e => { if (!e.key || e.key === 'Escape') bay.skip(); };
+    gate.onclick = skip; document.addEventListener('keydown', skip); // chạm lần nữa để bỏ qua
+    bay.play(() => { // cửa mờ dần, lộ ảnh cưới hoặc trang bìa ngay phía sau
+      document.removeEventListener('keydown', skip); gate.onclick = null;
+      gate.style.height = gate.offsetHeight + 'px'; gate.classList.add('leave');
+      photosReady.then(() => {
+        if (PHOTOS.length) slideshow(show); else { show(); gate.classList.add('fade'); }
+        setTimeout(() => { gate.hidden = true; bay.dispose(); }, 950);
+      });
+    });
   }
 
   function bind() {
@@ -525,7 +548,7 @@
       if (!data.ok) throw new Error(data.error);
       S = data;
       await loadPhotos(S.cfg); // danh sách ảnh cần có trước khi vẽ album
-      render(); setInterval(tick, 1000);
+      render(); setInterval(tick, 1000); prepareFlight();
       music.setup(S.cfg);
       if (opened) music.play(); // đã mở trong phiên này: phát lại nhạc khi trình duyệt cho phép
       if (opened && location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
