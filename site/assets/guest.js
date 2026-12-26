@@ -97,9 +97,34 @@
   /* ---------- hoa văn, đèn lồng, kim tuyến ---------- */
   /* Hình rồng phượng nằm trong assets/*.svg (vẽ lại từ mẫu đã chọn), tô vàng ánh kim bằng CSS mask, xem lớp .art trong style.css. */
   const HY = 'M8 10H92M25 2V22M75 2V22M14 22H86M13 30h24v13h-24zM63 30h24v13h-24zM18 49l3 6M32 49l-3 6M68 49l3 6M82 49l-3 6M4 60H96M13 68h24v26h-24zM63 68h24v26h-24z'; // chữ 囍 vẽ bằng nét, để mọi máy hiển thị giống nhau
+  // các lớp dựng khối cho phần nổi khối (kiểu dáng ở noi-khoi.css)
+  const K3 = {
+    gold: '<div class="gold3"></div><div class="gold3 b"></div>',
+    stack: (n, from, to, f) => Array.from({ length: n }, (_, i) => f(from + (to - from) * i / (n - 1), i)).join(''),
+    mono: t => `<div class="mg-body" aria-hidden="true"><div class="mg-shadow"></div>${K3.stack(7, -17, -2, z => `<div class="mg-side" style="transform:translateZ(${z.toFixed(1)}px)"></div>`)}</div>
+      <div class="mg-body" aria-hidden="true"><div class="mg-well"><div class="mg-floor"></div><div class="mg-wall t"></div><div class="mg-wall d"></div><div class="mg-wall l"></div><div class="mg-wall r"></div></div></div>
+      <div class="mg-body" aria-hidden="true"><div class="mg-face">${K3.gold}</div>
+      <div class="mg-well"><div class="mg-ring-sh"></div><div class="mg-ring"></div><div class="mg-txt sh">${t}</div>${K3.stack(8, -24, -9, z => `<div class="mg-txt ed" style="transform:translateZ(${z.toFixed(1)}px)">${t}</div>`)}<div class="mg-txt fc"><span>${t}</span></div></div></div>`,
+    arch: p => `<div class="vm-body"><div class="vm-shadow"></div>${K3.stack(6, -16, -2, z => `<div class="vm-side" style="transform:translateZ(${z.toFixed(1)}px)"></div>`)}<div class="vm-hole"><div class="vm-pic">${p}</div></div><div class="vm-face">${K3.gold}</div></div>`,
+    edges: () => K3.stack(7, -15, -.8, (z, i) => `<div class="edge" style="transform:translateZ(${z.toFixed(1)}px);filter:brightness(${(.62 + i * .063).toFixed(2)})"></div>`),
+    lixi: hy => { const FLAP = 'M4 0H326Q330 0 330 4L330 14Q330 20 322 25L186 118Q165 132 144 118L8 25Q0 20 0 14V4Q0 0 4 0Z', FIN = 'M12 7H318V15L182 109Q165 121 148 109L12 15Z'; return `
+      <div class="lx-body"><div class="lx-shadow"></div>${K3.stack(5, -9, -1, z => `<div class="lx-edge" style="transform:translateZ(${z.toFixed(1)}px)"></div>`)}<div class="lx-back"></div>
+      <div class="lx-slot"><div class="lx-card"><p class="caps lixi-label" id="lixiLabel"></p><div class="qr-frame"><div class="qr-box"><div id="qr"></div><span class="qr-hy hidden" id="qrHy">${hy}</span></div></div></div></div>
+      <button class="lx-front" id="openGift" type="button" aria-expanded="false" aria-controls="giftOpen"><svg viewBox="0 0 330 212" preserveAspectRatio="none" aria-hidden="true"><defs>
+        <linearGradient id="lxA" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#bb2831"/><stop offset="1" stop-color="#8a1620"/></linearGradient><linearGradient id="lxB" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a81f29"/><stop offset="1" stop-color="#7a1018"/></linearGradient>
+        <linearGradient id="lxG" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1c2"/><stop offset=".45" stop-color="#d9a548"/><stop offset=".7" stop-color="#9c6722"/><stop offset="1" stop-color="#f3cf83"/></linearGradient><filter id="lxS" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#140002" flood-opacity=".65"/></filter></defs>
+        <path d="M0 14V203Q0 212 9 212H12L150 112Z" fill="#8f1922"/><path d="M330 14V203Q330 212 321 212H318L180 112Z" fill="#7d121a"/>
+        <path d="M5 211Q0 210 3 206L146 101Q165 87 184 101L327 206Q330 210 325 212H5Z" fill="url(#lxB)" filter="url(#lxS)"/>
+        <path d="M20 203.500L151 108Q165 98 179 108L310 203.500Z" fill="none" stroke="#3c050a" stroke-opacity=".55" stroke-width="1.6" transform="translate(0 1.400)"/><path d="M20 203.500L151 108Q165 98 179 108L310 203.500Z" fill="none" stroke="url(#lxG)" stroke-width="1.5"/></svg><span class="caps" id="lixiHint">Chạm để mở bao lì xì</span></button>
+      <div class="lx-fsh"><svg viewBox="0 0 330 128" preserveAspectRatio="none"><path d="${FLAP}" fill="#140002"/></svg></div>
+      <div class="lx-flap"><div class="f"><svg viewBox="0 0 330 128" preserveAspectRatio="none"><path d="${FLAP}" fill="#4a070d" transform="translate(0 2)"/><path d="${FLAP}" fill="url(#lxA)"/><path d="${FIN}" fill="none" stroke="#3c050a" stroke-opacity=".55" stroke-width="1.8" transform="translate(0 1.500)"/><path d="${FIN}" fill="none" stroke="url(#lxG)" stroke-width="1.700"/></svg></div>
+        <div class="bk"><svg viewBox="0 0 330 128" preserveAspectRatio="none"><g transform="matrix(1 0 0 -1 0 128)"><path d="${FLAP}" fill="#c98f3a"/><path d="${FLAP}" fill="url(#lxG)" opacity=".75"/><path d="${FIN}" fill="none" stroke="#8a5517" stroke-width="1.2"/></g></svg></div>
+        <div class="lx-coin"><i class="csh" style="transform:translate3d(0,6px,-4px)"></i>${K3.stack(4, 0, 5, z => `<i style="transform:translateZ(${z.toFixed(1)}px)"></i>`)}<div style="position:absolute;inset:0;transform:translateZ(6px)">${K3.gold}</div></div></div></div>`; },
+  };
   function hySeal(size = 30, color = '#8e1a1f') { return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><path d="${HY}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="square"/></svg>`; }
   function lantern(side) {
-    return `<svg class="lantern ${side}" viewBox="0 0 46 110" aria-hidden="true"><line x1="23" y1="0" x2="23" y2="14" stroke="#c99a45" stroke-width="1.4"/><rect x="13" y="14" width="20" height="6" rx="1.5" fill="#c99a45"/><ellipse cx="23" cy="44" rx="20" ry="25" fill="#c4232c"/><g fill="none" stroke="#e8b86a" stroke-width=".9" opacity=".8"><ellipse cx="23" cy="44" rx="11" ry="25"/><ellipse cx="23" cy="44" rx="3" ry="25"/></g><ellipse cx="23" cy="40" rx="11" ry="12" fill="#ff7a3a" opacity=".35"/><rect x="13" y="68" width="20" height="6" rx="1.5" fill="#c99a45"/><g stroke="#e0a84a" stroke-width="1.2"><line x1="18" y1="74" x2="17" y2="104"/><line x1="23" y1="74" x2="23" y2="108"/><line x1="28" y1="74" x2="29" y2="104"/></g></svg>`;
+    // khối đèn: long-den.webp (9 góc xoay của một múi, lật gương thành 16), chữ 囍 dán vàng chạy theo mặt đèn, tua rua đung đưa riêng
+    return `<div class="lantern ${side}" aria-hidden="true"><i class="lt-pool"></i><div class="lt-sw"><i class="lt-cord"></i><i class="lt-tas"></i><i class="lt-body"></i><span class="lt-hy">${hySeal(24, '#ffdf94')}</span><i class="lt-sheen"></i></div></div>`;
   }
   function sparks(n, petals = 0) { // vị trí cố định theo chỉ số để mỗi lần vẽ lại không nhảy lung tung
     let h = '';
@@ -162,7 +187,7 @@
     ${c.showCrest ? '<div class="art hero-bg" aria-hidden="true"></div><div class="art hero-flank l" aria-hidden="true"></div><div class="art hero-flank r" aria-hidden="true"></div>' : ''}
     ${lantern('l')}${lantern('r')}
     <div class="hero-in">
-      <div class="monogram" role="img" aria-label="Chữ lồng ${esc(m1)} và ${esc(m2)}"><div class="art monogram-frame"></div><div class="monogram-disc"><span class="foil flow">${esc(m1)}<i>&amp;</i>${esc(m2)}</span></div></div>
+      <div class="monogram k3" role="img" aria-label="Chữ lồng ${esc(m1)} và ${esc(m2)}">${K3.mono(`${esc(m1)}<i>&amp;</i>${esc(m2)}`)}</div>
       <p class="caps hero-kicker">Trân trọng báo tin lễ thành hôn</p>
       <h1 class="hero-names foil flow"><span>${esc(c.groom)}</span> <span class="amp">&amp;</span> <span>${esc(c.bride)}</span></h1>
       ${p ? `<div class="hero-date"><div class="side">${wd(c.date)}</div><div class="big foil">${p.d}</div><div class="side">Tháng ${p.m}</div></div>
@@ -192,13 +217,13 @@
     <h3 class="caps sub-h rv">Lịch trình dành cho ${ad}</h3>
     <div class="tickets">${evs.map(e => {
           const t = evTime(e), ep = parseD(e.date), b = badge(e); return `
-      <article class="ticket rv">
-        <div class="tk-stub"><time>${esc(e.time || '--:--')}</time><small>${ep ? `${wd(e.date)}<br>${two(ep.d)}.${two(ep.m)}` : 'ngày báo sau'}</small>${b ? `<span class="tk-badge">${esc(b)}</span>` : ''}</div>
-        <div class="tk-info"><h4>${esc(e.name)}</h4><p>${[hostLabel(e.host), e.note].filter(Boolean).map(esc).join(' · ')}${hostLabel(e.host) || e.note ? '<br>' : ''}${esc(e.place)}</p>
+      <article class="ticket k3 rv"><div class="tk-body"><div class="tk-shadow"></div><div class="tk-shadow near"></div>
+        <div class="tk-half st">${K3.edges()}<div class="face tk-stub"><time>${esc(e.time || '--:--')}</time><small>${ep ? `${wd(e.date)}<br>${two(ep.d)}.${two(ep.m)}` : 'ngày báo sau'}</small>${b ? `<span class="tk-badge">${esc(b)}</span>` : ''}</div></div>
+        <div class="tk-half nf">${K3.edges()}<div class="face tk-info"><h4>${esc(e.name)}</h4><p>${[hostLabel(e.host), e.note].filter(Boolean).map(esc).join(' · ')}${hostLabel(e.host) || e.note ? '<br>' : ''}${esc(e.place)}</p>
           <div class="tk-acts">
             <a href="${esc(mapLink(e))}" target="_blank" rel="noopener">Chỉ đường</a>
             ${t ? `<a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.name + ' ' + c.groom + ' & ' + c.bride)}&dates=${gcal(t)}/${gcal(t + 2 * H)}&location=${encodeURIComponent(e.place)}" target="_blank" rel="noopener">Lưu vào lịch</a>` : ''}
-          </div></div>
+          </div></div><div class="tk-perf"></div></div></div>
       </article>`;
         }).join('') || '<p class="invite-p">Thông tin nghi lễ sẽ được cập nhật.</p>'}
     </div>
@@ -213,7 +238,7 @@
     ${story.length ? `${title('Chuyện chúng mình', 'Từ lần đầu gặp đến ngày chung đôi')}
     <ol class="timeline">${story.map((m, i) => `
       <li class="ms ${i % 2 ? 'flip' : ''} rv">
-        <div class="ms-ph">${m.photo ? `<img src="${esc(photoUrl(m.photo))}" alt="${esc(m.title)}" loading="lazy">` : `<span class="ms-hy">${hySeal(40, '#e6c27a')}</span>`}</div>
+        <div class="ms-ph k3">${K3.arch(m.photo ? `<img src="${esc(photoUrl(m.photo))}" alt="${esc(m.title)}" loading="lazy">` : `<span class="ms-hy">${hySeal(40, '#e6c27a')}</span>`)}</div>
         <div class="ms-yr">${esc(m.year)}</div>
         <div class="ms-tx"><h3>${esc(m.title)}</h3>${m.text ? `<p>${esc(m.text)}</p>` : ''}</div>
       </li>`).join('')}</ol>` : ''}
@@ -253,11 +278,7 @@
     <div class="gift-tabs rv" role="group" aria-label="Chọn bên nhận">
       ${['trai', 'gai'].filter(s => c.bank[s].acc).map(s => `<button type="button" data-side="${s}" aria-pressed="${giftSide === s}">Mừng nhà ${s === 'trai' ? 'trai' : 'gái'}</button>`).join('')}
     </div>
-    <div class="lixi rv" id="lixi">
-      <div class="lixi-flap" aria-hidden="true"></div>
-      <div class="lixi-card"><p class="caps lixi-label" id="lixiLabel"></p><div class="qr-frame"><div class="qr-box"><div id="qr"></div><span class="qr-hy hidden" id="qrHy">${hySeal(40)}</span></div></div></div>
-      <button class="lixi-front" id="openGift" type="button" aria-expanded="false" aria-controls="giftOpen"><span class="lixi-seal">${hySeal(30, '#7a1018')}</span><span class="caps" id="lixiHint">Chạm để mở bao lì xì</span></button>
-    </div>
+    <div class="lixi k3 rv" id="lixi">${K3.lixi(hySeal(40))}</div>
     <div id="giftOpen" class="gift-open hidden">
       <div class="bank" id="bankInfo"></div>
       <div class="gift-foot">
@@ -285,6 +306,7 @@
   </div>`;
 
     bind();
+    window.NoiKhoi?.start(); // chiều sâu và chuyển động của các vật nổi khối
     reveal();
     if (keep === 'gift') openGift(true);
   }
@@ -327,11 +349,12 @@
     const l = $('#lixi'); if (!l) return;
     if (instant) { l.classList.add('instant'); requestAnimationFrame(() => requestAnimationFrame(() => l.classList.remove('instant'))); }
     l.classList.add('open'); $('#openGift').setAttribute('aria-expanded', 'true'); $('#lixiHint').textContent = 'Quét mã để mừng';
-    $('#giftOpen').classList.remove('hidden'); drawGift();
+    const box = $('#giftOpen'); box.classList.remove('hidden'); drawGift();
+    if (!instant && !still) { box.style.setProperty('--gh', box.scrollHeight + 'px'); box.classList.add('unfold'); box.onanimationend = e => { if (e.target === box) box.classList.remove('unfold'); }; } // thông tin ngân hàng mở dần theo bao
   }
   function closeGift() {
     $('#lixi').classList.remove('open'); $('#openGift').setAttribute('aria-expanded', 'false'); $('#lixiHint').textContent = 'Chạm để mở bao lì xì';
-    $('#giftOpen').classList.add('hidden'); backTo('#gift'); $('#openGift').focus();
+    $('#giftOpen').classList.add('hidden'); $('#giftOpen').classList.remove('unfold'); backTo('#gift'); $('#openGift').focus();
   }
   function drawGift() {
     const c = S.cfg; if (!c.bank[giftSide].acc) giftSide = c.bank.trai.acc ? 'trai' : 'gai';
@@ -475,19 +498,42 @@
     go(start);
   }
 
-  function openCard() {
+  /* ---------- long phụng 3D bay ra từ cửa son (long-phung-3d.js); máy không hợp hoặc mạng chậm thì cửa mở kiểu đơn giản ---------- */
+  const FLY_3D = true; // đổi thành false nếu không muốn dùng
+  let flight = Promise.resolve(null);
+  function prepareFlight() {
+    const net = navigator.connection || {}, force = CFG.fly3d === 'force';
+    if (!FLY_3D || opened || still || net.saveData || /2g/.test(net.effectiveType || '') || navigator.deviceMemory < 2 && !force) return;
+    flight = new Promise((ok, no) => { const s = document.createElement('script'); s.src = CFG.assetBase + 'long-phung-3d.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); })
+      .then(() => document.fonts.ready).then(() => LongPhung3D.create($('#env'), CFG.assetBase, force)).catch(e => { console.warn('Không dùng được bản 3D:', e); return null; });
+  }
+
+  async function openCard() {
     if (opened) return;
     opened = true;
     try { sessionStorage.setItem(OPEN_KEY, '1'); } catch (e) { }
     music.play();
-    const gate = $('#env'); gate.classList.add('opening');
+    const gate = $('#env');
     const show = () => {
       $('#app').classList.remove('sealed');
       const ins = $('#inside'); ins.hidden = false; ins.classList.add('reveal');
       scrollTo(0, 0); $('#top').focus({ preventScroll: true });
     };
     const next = () => { gate.hidden = true; photosReady.then(() => PHOTOS.length ? slideshow(show) : show()); };
-    if (still) next(); else { setTimeout(() => gate.classList.add('fade'), 1900); setTimeout(next, 2500); } // cửa mở, ánh vàng, rồi mờ dần
+    if (still) return next();
+    $('#seal').classList.add('pressed');
+    const bay = await Promise.race([flight, new Promise(r => setTimeout(r, 900))]); // khách chạm sớm: chờ tối đa 0,9 giây
+    if (!bay) { flight.then(b => b && b.dispose()); gate.classList.add('opening'); setTimeout(() => gate.classList.add('fade'), 1900); setTimeout(next, 2500); return; } // cửa mở, ánh vàng, rồi mờ dần
+    const skip = e => { if (!e.key || e.key === 'Escape') bay.skip(); };
+    gate.onclick = skip; document.addEventListener('keydown', skip); // chạm lần nữa để bỏ qua
+    bay.play(() => { // cửa mờ dần, lộ ảnh cưới hoặc trang bìa ngay phía sau
+      document.removeEventListener('keydown', skip); gate.onclick = null;
+      gate.style.height = gate.offsetHeight + 'px'; gate.classList.add('leave');
+      photosReady.then(() => {
+        if (PHOTOS.length) slideshow(show); else { show(); gate.classList.add('fade'); }
+        setTimeout(() => { gate.hidden = true; bay.dispose(); }, 950);
+      });
+    });
   }
 
   function bind() {
@@ -525,7 +571,7 @@
       if (!data.ok) throw new Error(data.error);
       S = data;
       await loadPhotos(S.cfg); // danh sách ảnh cần có trước khi vẽ album
-      render(); setInterval(tick, 1000);
+      render(); setInterval(tick, 1000); prepareFlight();
       music.setup(S.cfg);
       if (opened) music.play(); // đã mở trong phiên này: phát lại nhạc khi trình duyệt cho phép
       if (opened && location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }

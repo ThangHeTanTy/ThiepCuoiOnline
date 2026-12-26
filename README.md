@@ -15,7 +15,7 @@ thiep-cuoi-online/
 │   ├── index.html         ← trang chung (khách nhập mã nếu mở nhầm)
 │   ├── config.js          ← cấu hình khi chạy thử trên máy
 │   ├── admin/index.html   ← trang quản trị
-│   └── assets/            ← style.css, guest.js, admin.js, og.jpg (ảnh xem trước), demo.json, hình rồng phượng *.svg
+│   └── assets/            ← style.css, guest.js, admin.js, og.jpg (ảnh xem trước), demo.json, hình rồng phượng *.svg, long-phung-3d.* (rồng phượng 3D), noi-khoi.* và *.webp (các vật nổi khối)
 ├── templates/thiep.html   ← khuôn trang riêng của từng khách
 ├── scripts/build.mjs      ← tạo dist/m/<mã>/index.html cho từng khách
 └── .github/workflows/deploy.yml  ← GitHub tự build và xuất bản
@@ -157,17 +157,26 @@ Chỉ cần **xuất bản lại** khi thêm khách mới hoặc đổi tên cô
 - **Nhạc nền**: phát từ lúc khách chạm con dấu. Nút nốt nhạc ở góc phải bên dưới cho khách bật hoặc tắt bất cứ lúc nào, kể cả trước khi mở thiệp; lựa chọn được nhớ cho lần sau. Mặc định là *Canon in D* (Pachelbel) do ban nhạc dây Strolling Strings, Không quân Hoa Kỳ, biểu diễn; bản thu thuộc phạm vi công cộng (nguồn: Wikimedia Commons). Đổi bài: dán link file `.mp3` vào ô `nhac_nen` trong tab `CaiDat`, hoặc thay file `site/assets/nhac-nen.mp3` (giữ nguyên tên). Chỉ dùng bài bạn có quyền sử dụng. Không dùng nhạc: ghi `tắt` vào ô `nhac_nen`.
   - Sheet tạo trước bản này chưa có hai dòng `nhac_nen` và `anh_cuoi`. Thêm hai dòng đó vào cột `khoa` của tab `CaiDat` nếu muốn dùng; không thêm thì thiệp dùng nhạc mặc định và ảnh trong thư mục.
 - **Thứ tự trên thiệp**:
-  1. **Cửa son**: khách mở link chỉ thấy hai cánh cửa son, rồng bên trái, phượng bên phải. Chạm con dấu 囍 (hoặc bất kỳ đâu) thì cửa mở ra với ánh vàng và kim tuyến, sau đó trình chiếu ảnh cưới (nếu có).
+  1. **Cửa son**: khách mở link chỉ thấy hai cánh cửa son, rồng bên trái, phượng bên phải. Chạm con dấu 囍 (hoặc bất kỳ đâu) thì rồng phượng nổi khối 3D, tách khỏi mặt cửa, lượn một vòng rồi bay qua khung cửa và khuất sau hai cánh cửa; tên cô dâu chú rể hiện ra, sau đó trình chiếu ảnh cưới (nếu có). Cả đoạn dài khoảng 7 giây, chạm lần nữa (hoặc phím Esc) để bỏ qua.
   2. **Trang bìa**: chữ lồng trong khung hoa văn, tên cô dâu chú rể, ngày cưới, ngày âm lịch và đồng hồ đếm ngược.
   3. **Ruột thiệp giấy ngà**: thông tin hai họ, tên khách, các "vé mời" cho từng nghi lễ (kèm số bàn nếu có), đường đi.
   4. **Chuyện chúng mình và album cưới**: chạm một ảnh để xem trình chiếu từ ảnh đó.
   5. **Thiệp hồi âm**.
-  6. **Hộp mừng**: mã QR nằm trong bao lì xì, chạm để mở.
+  6. **Hộp mừng**: mã QR nằm trong bao lì xì. Chạm để mở: nắp lật lên, thẻ có mã QR rút ra.
   7. **Sổ lưu bút** và lời kết.
   - Trong cùng một phiên trình duyệt, tải lại trang sẽ vào thẳng ruột thiệp.
   - Giao diện tự căn theo màn hình. Trên laptop và PC, trang bìa trải ngang với hai cặp long phụng đối xứng.
   - Các phần hiện dần khi cuộn tới; máy bật chế độ giảm chuyển động thì hiện ngay, không có hiệu ứng.
-- **Hình rồng phượng**: cánh cửa, trang bìa và hoa văn nền dùng `site/assets/long-vu-phuong-tuong.svg`. Khung chữ lồng và khung mã QR dùng `site/assets/khung-qr.svg`. Muốn thay hình, giữ nguyên tên file. Vùng có màu trong SVG được tô vàng ánh kim bằng CSS (lớp `.art` trong `style.css`). Ẩn long phụng trên trang bìa bằng `hien_huy_hieu` trong tab `CaiDat`.
+- **Rồng phượng 3D lúc mở cửa**: gồm `long-phung-3d.js` (chuyển động), `long-phung-3d.bin` (dữ liệu hình khối) và `dai-lua.svg` (dải lụa ở lại trên cửa), tất cả trong `site/assets/`, tải thêm khoảng 230 KB.
+  - Thiệp tự chuyển sang kiểu mở cửa đơn giản (khoảng 2,5 giây) khi máy không hỗ trợ 3D (ví dụ iPhone chưa lên iOS 16.4), máy quá yếu, mạng quá chậm hoặc khách bật tiết kiệm dữ liệu.
+  - Không muốn dùng 3D: đổi `FLY_3D = true` thành `false` trong `site/assets/guest.js`.
+  - Chỉnh thời điểm từng đoạn: bảng `T` ở đầu `long-phung-3d.js`.
+  - Khối 3D dựng riêng theo hình `long-vu-phuong-tuong.svg` hiện tại. Nếu thay hình này thì tắt 3D.
+- **Các vật nổi khối**: khung chữ lồng, vé mời, khung ảnh vòm, bao lì xì và lồng đèn. Kiểu dáng ở `site/assets/noi-khoi.css`, chuyển động ở `noi-khoi.js`, hình là các file `.webp` cùng thư mục, tải thêm khoảng 200 KB.
+  - Các vật nghiêng nhẹ theo tay cuộn (điện thoại) hoặc theo chuột (máy tính). Chỉnh mức chuyển động bằng số `MUC` ở đầu `noi-khoi.js`: 1 là như thiết kế, 0.5 là nhẹ một nửa, 0 là đứng yên.
+  - Máy bật chế độ giảm chuyển động: các vật vẫn nổi khối nhưng đứng yên.
+  - Mã QR luôn phẳng khi bao đã mở để dễ quét.
+- **Hình rồng phượng**: cánh cửa, trang bìa và hoa văn nền dùng `site/assets/long-vu-phuong-tuong.svg`. Khung chữ lồng và khung mã QR dùng hình chạm nổi `khung-noi.webp` (kèm `khung-canh.webp` là cạnh, `khung-bong.webp` là bóng), dựng sẵn từ hoa văn gốc `khung-qr.svg`; sửa riêng file SVG này thì khung trên thiệp không đổi. Muốn thay hình, giữ nguyên tên file. Vùng có màu trong SVG được tô vàng ánh kim bằng CSS (lớp `.art` trong `style.css`). Ẩn long phụng trên trang bìa bằng `hien_huy_hieu` trong tab `CaiDat`.
 - **Sheet tạo trước bản này**:
   - Thêm các dòng `vai_chu_re`, `vai_co_dau`, `chu_long` vào tab `CaiDat` nếu muốn dùng.
   - Thêm cột `ban_so` vào tab `Khach`. Vị trí cột không quan trọng, chỉ cần đúng tên.
@@ -192,4 +201,5 @@ Chỉ cần **xuất bản lại** khi thêm khách mới hoặc đổi tên cô
 | Trang admin báo "chưa được cấp quyền" | Thêm Gmail đó vào tab `Admin`, hoặc kiểm tra `OWNER_EMAIL`. |
 | Nút đăng nhập Google không hiện, hoặc báo lỗi origin | Thêm đúng `https://ten-ban.github.io` vào *Authorized JavaScript origins*. Thay đổi có thể mất vài phút mới có hiệu lực. |
 | Zalo vẫn hiện ảnh hoặc tiêu đề cũ | Zalo nhớ bản xem trước một thời gian. Chốt nội dung trước khi gửi hàng loạt. |
+| Chạm con dấu nhưng không thấy rồng phượng bay | Máy đang bật "Giảm chuyển động", hoặc máy/mạng không hợp với 3D nên thiệp dùng kiểu mở đơn giản. Nếu đã mở thiệp trong phiên này, đóng tab rồi mở lại link. |
 | Đổi `Code.gs` mà không thấy tác dụng | Phải tạo phiên bản triển khai mới (xem bước 4). |
