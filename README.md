@@ -15,7 +15,7 @@ thiep-cuoi-online/
 │   ├── index.html         ← trang chung (khách nhập mã nếu mở nhầm)
 │   ├── config.js          ← cấu hình khi chạy thử trên máy
 │   ├── admin/index.html   ← trang quản trị
-│   └── assets/            ← style.css, guest.js, admin.js, og.jpg (ảnh xem trước), demo.json, hình rồng phượng *.svg, long-phung-3d.* (rồng phượng 3D)
+│   └── assets/            ← style.css, guest.js, admin.js, og.jpg (ảnh xem trước), demo.json, hình rồng phượng *.svg, long-phung-3d.* (rồng phượng 3D), noi-khoi.* và *.webp (các vật nổi khối)
 ├── templates/thiep.html   ← khuôn trang riêng của từng khách
 ├── scripts/build.mjs      ← tạo dist/m/<mã>/index.html cho từng khách
 └── .github/workflows/deploy.yml  ← GitHub tự build và xuất bản
@@ -162,7 +162,7 @@ Chỉ cần **xuất bản lại** khi thêm khách mới hoặc đổi tên cô
   3. **Ruột thiệp giấy ngà**: thông tin hai họ, tên khách, các "vé mời" cho từng nghi lễ (kèm số bàn nếu có), đường đi.
   4. **Chuyện chúng mình và album cưới**: chạm một ảnh để xem trình chiếu từ ảnh đó.
   5. **Thiệp hồi âm**.
-  6. **Hộp mừng**: mã QR nằm trong bao lì xì, chạm để mở.
+  6. **Hộp mừng**: mã QR nằm trong bao lì xì. Chạm để mở: nắp lật lên, thẻ có mã QR rút ra.
   7. **Sổ lưu bút** và lời kết.
   - Trong cùng một phiên trình duyệt, tải lại trang sẽ vào thẳng ruột thiệp.
   - Giao diện tự căn theo màn hình. Trên laptop và PC, trang bìa trải ngang với hai cặp long phụng đối xứng.
@@ -172,7 +172,11 @@ Chỉ cần **xuất bản lại** khi thêm khách mới hoặc đổi tên cô
   - Không muốn dùng 3D: đổi `FLY_3D = true` thành `false` trong `site/assets/guest.js`.
   - Chỉnh thời điểm từng đoạn: bảng `T` ở đầu `long-phung-3d.js`.
   - Khối 3D dựng riêng theo hình `long-vu-phuong-tuong.svg` hiện tại. Nếu thay hình này thì tắt 3D.
-- **Hình rồng phượng**: cánh cửa, trang bìa và hoa văn nền dùng `site/assets/long-vu-phuong-tuong.svg`. Khung chữ lồng và khung mã QR dùng `site/assets/khung-qr.svg`. Muốn thay hình, giữ nguyên tên file. Vùng có màu trong SVG được tô vàng ánh kim bằng CSS (lớp `.art` trong `style.css`). Ẩn long phụng trên trang bìa bằng `hien_huy_hieu` trong tab `CaiDat`.
+- **Các vật nổi khối**: khung chữ lồng, vé mời, khung ảnh vòm, bao lì xì và lồng đèn. Kiểu dáng ở `site/assets/noi-khoi.css`, chuyển động ở `noi-khoi.js`, hình là các file `.webp` cùng thư mục, tải thêm khoảng 200 KB.
+  - Các vật nghiêng nhẹ theo tay cuộn (điện thoại) hoặc theo chuột (máy tính). Chỉnh mức chuyển động bằng số `MUC` ở đầu `noi-khoi.js`: 1 là như thiết kế, 0.5 là nhẹ một nửa, 0 là đứng yên.
+  - Máy bật chế độ giảm chuyển động: các vật vẫn nổi khối nhưng đứng yên.
+  - Mã QR luôn phẳng khi bao đã mở để dễ quét.
+- **Hình rồng phượng**: cánh cửa, trang bìa và hoa văn nền dùng `site/assets/long-vu-phuong-tuong.svg`. Khung chữ lồng và khung mã QR dùng hình chạm nổi `khung-noi.webp` (kèm `khung-canh.webp` là cạnh, `khung-bong.webp` là bóng), dựng sẵn từ hoa văn gốc `khung-qr.svg`; sửa riêng file SVG này thì khung trên thiệp không đổi. Muốn thay hình, giữ nguyên tên file. Vùng có màu trong SVG được tô vàng ánh kim bằng CSS (lớp `.art` trong `style.css`). Ẩn long phụng trên trang bìa bằng `hien_huy_hieu` trong tab `CaiDat`.
 - **Sheet tạo trước bản này**:
   - Thêm các dòng `vai_chu_re`, `vai_co_dau`, `chu_long` vào tab `CaiDat` nếu muốn dùng.
   - Thêm cột `ban_so` vào tab `Khach`. Vị trí cột không quan trọng, chỉ cần đúng tên.
