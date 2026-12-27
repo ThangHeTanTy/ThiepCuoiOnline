@@ -300,7 +300,7 @@
   <section class="band red silk closing"><div class="band-in">
     ${c.livestream ? `<div class="live rv"><p class="caps">Không thể đến?</p><p>Buổi lễ được phát trực tiếp cho người thân ở xa.</p><a class="btn" href="${esc(c.livestream)}" target="_blank" rel="noopener">Mở link xem trực tiếp</a></div>` : ''}
     <div class="ttl rv"><h2 class="script foil flow">Hẹn gặp nhau ngày vui</h2><p class="caps">${esc(c.groom)} &amp; ${esc(c.bride)}${shortDate ? ' · ' + shortDate : ''}</p></div>
-    <div class="closing-hy rv">${hySeal(40, '#e6c27a')}</div>
+    <div class="closing-hy rv"><button class="phao-xu" id="phaoXu" type="button" aria-label="Bắn pháo giấy"><i></i></button><p class="phao-hint">Chạm để bắn pháo giấy</p></div>
     <p class="foot">Thiệp riêng mã ${esc(x.code.toUpperCase())} · Xin đừng chuyển tiếp link này, vì phần xác nhận gắn với tên ${ad}.</p>
   </div></section>
   </div>`;
@@ -339,9 +339,10 @@
     try {
       const res = await send(action, body);
       if (!res.ok) throw new Error(res.error || 'Lỗi');
+      const cheer = action === 'rsvp' && body.status === 'yes' && S.guest.rsvp?.status !== 'yes';
       S.guest = res.guest;
       if (action === 'wish') S.wishes = [{ name: S.guest.name, text: body.text, at: Date.now() }].concat(S.wishes.filter(w => w.name !== S.guest.name));
-      toast(okMsg); rerender(keep);
+      toast(okMsg); rerender(keep); if (cheer) window.PhaoGiay?.corners(2); // khách báo sẽ đến
     } catch (e) { toast('Chưa gửi được: ' + e.message + '. Vui lòng thử lại.'); btn.disabled = false; btn.textContent = old; }
   }
 
@@ -518,6 +519,7 @@
       $('#app').classList.remove('sealed');
       const ins = $('#inside'); ins.hidden = false; ins.classList.add('reveal');
       scrollTo(0, 0); $('#top').focus({ preventScroll: true });
+      setTimeout(() => window.PhaoGiay?.corners(), 700); // vừa qua cửa: tên cô dâu chú rể hiện ra
     };
     const next = () => { gate.hidden = true; photosReady.then(() => PHOTOS.length ? slideshow(show) : show()); };
     if (still) return next();
@@ -536,7 +538,16 @@
     });
   }
 
+  let rained = false;
+  function bindPhao() {
+    const b = $('#phaoXu'); if (!b) return;
+    if (!window.PhaoGiay) { b.disabled = true; $('.phao-hint').remove(); return; } // tắt pháo hoặc máy giảm chuyển động: đồng xu chỉ để trang trí
+    b.onclick = () => { const r = b.getBoundingClientRect(); PhaoGiay.at(r.left + r.width / 2, r.top + r.height / 2); };
+    if (rained || !('IntersectionObserver' in window)) return;
+    const w = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && !rained) { rained = true; w.disconnect(); PhaoGiay.rain(); } }, { threshold: 1 }); w.observe(b); // lời kết
+  }
   function bind() {
+    bindPhao();
     $('#env').onclick = openCard; // chạm con dấu hoặc bất kỳ đâu trên phong bì
     const ed = $('#editRsvp'); if (ed) ed.onclick = () => { $('#rsvpDone').classList.add('hidden'); $('#rsvpForm').classList.remove('hidden'); };
     const cr = $('#cancelRsvp'); if (cr) cr.onclick = () => { $('#rsvpForm').reset(); $('#rsvpForm').classList.add('hidden'); $('#rsvpDone').classList.remove('hidden'); backTo('#rsvp'); $('#editRsvp').focus(); };
