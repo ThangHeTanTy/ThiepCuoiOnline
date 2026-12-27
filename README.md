@@ -15,7 +15,7 @@ thiep-cuoi-online/
 │   ├── index.html         ← trang chung (khách nhập mã nếu mở nhầm)
 │   ├── config.js          ← cấu hình khi chạy thử trên máy
 │   ├── admin/index.html   ← trang quản trị
-│   └── assets/            ← style.css, guest.js, admin.js, og.jpg (ảnh xem trước), demo.json, hình rồng phượng *.svg, long-phung-3d.* (rồng phượng 3D), noi-khoi.* và *.webp (các vật nổi khối)
+│   └── assets/            ← style.css, guest.js, admin.js, og.jpg (ảnh xem trước), demo.json, hình rồng phượng *.svg, long-phung-3d.* (rồng phượng 3D), noi-khoi.* và *.webp (các vật nổi khối), phao-giay.js (pháo giấy)
 ├── templates/thiep.html   ← khuôn trang riêng của từng khách
 ├── scripts/build.mjs      ← tạo dist/m/<mã>/index.html cho từng khách
 └── .github/workflows/deploy.yml  ← GitHub tự build và xuất bản
@@ -176,6 +176,12 @@ Chỉ cần **xuất bản lại** khi thêm khách mới hoặc đổi tên cô
   - Các vật nghiêng nhẹ theo tay cuộn (điện thoại) hoặc theo chuột (máy tính). Chỉnh mức chuyển động bằng số `MUC` ở đầu `noi-khoi.js`: 1 là như thiết kế, 0.5 là nhẹ một nửa, 0 là đứng yên.
   - Máy bật chế độ giảm chuyển động: các vật vẫn nổi khối nhưng đứng yên.
   - Mã QR luôn phẳng khi bao đã mở để dễ quét.
+- **Pháo giấy**: nổ một lần ở mỗi khoảnh khắc sau, vẽ bằng `site/assets/phao-giay.js` (khoảng 4 KB).
+  - Khách vừa qua cửa, tên cô dâu chú rể hiện ra. Tải lại trang thì vào thẳng ruột thiệp nên không có lần này.
+  - Khách gửi hồi âm "Sẽ đến". Chọn "Chưa chắc", "Không đến được" hoặc sửa lại hồi âm đã báo đến thì không nổ.
+  - Khách cuộn tới lời kết. Chạm đồng xu 囍 ở đó để bắn thêm.
+  - Chỉnh số mảnh giấy bằng số `LUONG` ở đầu file: 1 là như thiết kế, 0.5 là một nửa, 0 là tắt.
+  - Máy bật chế độ giảm chuyển động thì không có pháo giấy; máy yếu thì tự bớt giấy.
 - **Hình rồng phượng**: cánh cửa, trang bìa và hoa văn nền dùng `site/assets/long-vu-phuong-tuong.svg`. Khung chữ lồng và khung mã QR dùng hình chạm nổi `khung-noi.webp` (kèm `khung-canh.webp` là cạnh, `khung-bong.webp` là bóng), dựng sẵn từ hoa văn gốc `khung-qr.svg`; sửa riêng file SVG này thì khung trên thiệp không đổi. Muốn thay hình, giữ nguyên tên file. Vùng có màu trong SVG được tô vàng ánh kim bằng CSS (lớp `.art` trong `style.css`). Ẩn long phụng trên trang bìa bằng `hien_huy_hieu` trong tab `CaiDat`.
 - **Sheet tạo trước bản này**:
   - Thêm các dòng `vai_chu_re`, `vai_co_dau`, `chu_long` vào tab `CaiDat` nếu muốn dùng.
