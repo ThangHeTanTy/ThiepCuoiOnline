@@ -44,7 +44,7 @@ Nếu không muốn dùng `npx serve`: chạy `node scripts/build.mjs` rồi m�
 3. Xóa nội dung mặc định, dán toàn bộ `apps-script/Code.gs` vào và lưu.
 4. Mở **Cài đặt dự án** (biểu tượng bánh răng), bật **Hiển thị tệp kê khai "appsscript.json"**. Quay lại trình soạn thảo, mở `appsscript.json`, dán nội dung file cùng tên trong thư mục `apps-script/` và lưu.
 5. Chọn hàm `setup` rồi bấm **Chạy**. Google hỏi quyền: chọn tài khoản → *Nâng cao* → *Đi tới … (không an toàn)* → *Cho phép*. Cảnh báo này bình thường với script tự viết.
-6. Quay lại Sheet. Bạn sẽ thấy 5 tab mới: `CaiDat`, `NghiLe`, `LoTrinh`, `Khach`, `Admin`, kèm dữ liệu mẫu. Tải lại trang Sheet thì xuất hiện thêm menu **Thiệp cưới**.
+6. Quay lại Sheet. Bạn sẽ thấy 6 tab mới: `CaiDat`, `NghiLe`, `LoTrinh`, `ChuyenTinh`, `Khach`, `Admin`, kèm dữ liệu mẫu. Tải lại trang Sheet thì xuất hiện thêm menu **Thiệp cưới**.
 
 ## 2. Điền thông tin vào Sheet
 
@@ -195,6 +195,7 @@ Chỉ cần **xuất bản lại** khi thêm khách mới hoặc đổi tên cô
 
 - Link khách dùng mã ngẫu nhiên 5 ký tự, không lộ tên trong đường dẫn. Trang có thẻ `noindex` nên Google không đưa lên kết quả tìm kiếm.
 - Số điện thoại, ghi chú nội bộ và số tiền chỉ nằm trong Google Sheet, không nằm trong repo công khai.
+- Tên khách có trong gói trang đã dựng. Gói này ai đăng nhập GitHub cũng tải được ở tab Actions trong 1 ngày sau mỗi lần xuất bản. Muốn kín hơn, xóa mục `github-pages` trong phần **Artifacts** của lần chạy đó.
 - **Đừng chia sẻ file Sheet** cho admin phụ. Họ vào trang quản trị bằng Gmail của mình, và chỉ thấy đúng phần được phép.
 - Sau đám cưới: tắt GitHub Pages (**Settings → Pages**), ngừng triển khai Apps Script, rồi tải bản sao Sheet về máy và xóa dữ liệu khách nếu không cần giữ.
 
