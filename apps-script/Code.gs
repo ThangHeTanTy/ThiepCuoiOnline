@@ -106,7 +106,10 @@ function setup() {
       sh.getRange(1, 1, 1, h.length).setValues([h]).setFontWeight('bold').setBackground('#f3e3c3');
       sh.setFrozenRows(1);
       const rows = sample[name] || [];
-      if (rows.length) sh.getRange(2, 1, rows.length, rows[0].length).setValues(rows.map(r => r.concat(Array(h.length - r.length).fill(''))));
+      // Để dạng chữ trước khi ghi, cho Sheets khỏi tự đổi: mất số 0 đầu số tài khoản, lệch giờ, mã khách thành số
+      const text = { NghiLe: ['D2:E50'], Khach: ['A2:A1000'], CaiDat: rows.map((r, i) => /^(stk_|sdt_|ngay_|han_)/.test(r[0]) ? 'B' + (i + 2) : '').filter(Boolean) }[name] || [];
+      text.forEach(a => sh.getRange(a).setNumberFormat('@'));
+      if (rows.length) sh.getRange(2, 1, rows.length, h.length).setValues(rows.map(r => r.concat(Array(h.length - r.length).fill(''))));
     }
   });
   // Ô chọn sẵn để nhập đúng giá trị
@@ -117,8 +120,6 @@ function setup() {
   const cd = ss.getSheetByName('CaiDat');
   const keys = cd.getRange(2, 1, Math.max(1, cd.getLastRow() - 1), 1).getValues().map(r => r[0]);
   ['ngan_hang_trai', 'ngan_hang_gai'].forEach(k => { const i = keys.indexOf(k); if (i >= 0) cd.getRange(i + 2, 2).setDataValidation(dv(Object.keys(BANKS))); });
-  // Ngày/giờ để dạng chữ cho khỏi bị Sheets tự đổi múi giờ
-  ss.getSheetByName('NghiLe').getRange('D2:E50').setNumberFormat('@');
   ensureCodes_();
   SpreadsheetApp.getActive().toast('Đã tạo xong các tab. Hãy điền CaiDat, NghiLe, Khach rồi triển khai Web App.', 'Thiệp cưới', 8);
 }
@@ -159,7 +160,8 @@ function table_(name) {
 function writeRow_(t, row, patch) {
   Object.keys(patch).forEach(k => {
     const c = t.headers.indexOf(k);
-    if (c >= 0) t.sh.getRange(row._row, c + 1).setValue(patch[k]);
+    const v = patch[k];
+    if (c >= 0) t.sh.getRange(row._row, c + 1).setValue(typeof v === 'string' && /^[=+\-@']/.test(v) ? "'" + v : v); // dấu ' ở đầu: Sheets giữ nguyên chữ, không hiểu "=))" là công thức
     row[k] = patch[k];
   });
 }
@@ -240,7 +242,7 @@ function ensureCodes_() {
   return n;
 }
 function newCode_(used) {
-  const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let c;
+  const a = 'abcdfghjkmnpqrstuvwxyz23456789'; let c; // bỏ i, l, o, 0, 1 dễ nhầm và e vì Sheets hiểu 45e23 là số
   do { c = ''; for (let i = 0; i < 5; i++) c += a[Math.floor(Math.random() * a.length)]; } while (used.has(c));
   return c;
 }

@@ -186,6 +186,7 @@ Chỉ cần **xuất bản lại** khi thêm khách mới hoặc đổi tên cô
 - **Sheet tạo trước bản này**:
   - Thêm các dòng `vai_chu_re`, `vai_co_dau`, `chu_long` vào tab `CaiDat` nếu muốn dùng.
   - Thêm cột `ban_so` vào tab `Khach`. Vị trí cột không quan trọng, chỉ cần đúng tên.
+  - Bôi đen các ô số tài khoản, số điện thoại trong tab `CaiDat`, chọn **Định dạng → Số → Văn bản thuần túy** rồi gõ lại, để Sheets không bỏ số 0 ở đầu.
   - Chạy lại hàm `setup()` để tạo tab `ChuyenTinh`. Hàm này không ghi đè dữ liệu trong các tab đã có.
 - **Ảnh xem trước khi gửi link**: thay `site/assets/og.jpg` bằng ảnh cưới, khổ 1200 × 630, dưới 300 KB.
 - **Câu chữ trên thiệp**: nằm trong hàm `render()` của `site/assets/guest.js`.
